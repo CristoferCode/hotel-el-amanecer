@@ -1,0 +1,51 @@
+@* Ficha con los datos de una reserva (recepción y cliente). *@
+<div class="detalle-reserva">
+    <div class="detalle-cabecera">
+        <div>
+            <span class="detalle-etiqueta">Código de reserva</span>
+            <strong class="detalle-codigo">@Reserva.CodigoReserva</strong>
+        </div>
+        <EstadoBadge Estado="@Reserva.Estado.ToString()" />
+    </div>
+    <dl class="detalle-grid">
+        <div><dt>Cliente</dt><dd>@Reserva.Cliente</dd></div>
+        <div><dt>Documento</dt><dd>@Reserva.DocumentoTexto</dd></div>
+        <div><dt>Habitación asignada</dt><dd>@Reserva.HabitacionTexto</dd></div>
+        <div><dt>Huéspedes</dt><dd>@Reserva.CantidadHuespedes</dd></div>
+        <div><dt>Fecha de entrada</dt><dd>@Reserva.FechaEntrada.ToString("dd/MM/yyyy") · @Reserva.HoraEntrada</dd></div>
+        <div><dt>Fecha de salida</dt><dd>@Reserva.FechaSalida.ToString("dd/MM/yyyy") · @Reserva.HoraSalida</dd></div>
+        <div><dt>Noches</dt><dd>@Reserva.CantidadNoches</dd></div>
+        <div><dt>Importe total</dt><dd>S/ @Reserva.ImporteTotal.ToString("N2")</dd></div>
+        @if (Reserva.FechaHoraCheckIn is DateTimeOffset ingreso)
+        {
+            <div><dt>Ingreso registrado</dt><dd>@ingreso.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
+        }
+        @if (Reserva.FechaHoraCheckOut is DateTimeOffset salida)
+        {
+            <div><dt>Salida registrada</dt><dd>@salida.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
+        }
+    </dl>
+    @if (!string.IsNullOrWhiteSpace(Reserva.Observacion))
+    {
+        <div class="observaciones mt-2">
+            <span class="detalle-etiqueta">Observaciones del hotel</span>
+            @foreach (var entrada in Reserva.Observacion.Split(" | "))
+            {
+                var partes = entrada.Split(" · ");
+                <div class="observacion-item">
+                    <div class="observacion-fecha">📝 @partes[0]</div>
+                    <ul>
+                        @foreach (var parte in partes.Skip(1))
+                        {
+                            <li>@parte</li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ReservaResumen Reserva { get; set; } = default!;
+}

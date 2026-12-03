@@ -1,0 +1,32 @@
+{
+  "elHotelAmanecerApp": {
+    "comprobante": {
+      "home": {
+        "title": "Comprobantes",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Comprobante",
+        "createOrEditLabel": "Crear o editar Comprobante",
+        "notFound": "Ningún Comprobantes encontrado"
+      },
+      "created": "Un nuevo Comprobante ha sido creado con el identificador {{ param }}",
+      "updated": "Un Comprobante ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Comprobante ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Comprobante {{ id }}?"
+      },
+      "detail": {
+        "title": "Comprobante"
+      },
+      "id": "ID",
+      "codigoComprobante": "Codigo Comprobante",
+      "contenidoQr": "Contenido Qr",
+      "pdfUrl": "Pdf Url",
+      "fechaEmision": "Fecha Emision",
+      "usuarioCreacion": "Usuario Creacion",
+      "fechaCreacion": "Fecha Creacion",
+      "usuarioModificacion": "Usuario Modificacion",
+      "fechaModificacion": "Fecha Modificacion",
+      "reserva": "Reserva"
+    }
+  }
+}

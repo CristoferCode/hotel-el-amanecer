@@ -1,0 +1,69 @@
+@*
+    Calendario de disponibilidad: una fila por habitación y una columna por día.
+    Verde = libre, rojo = reservada, gris = en mantenimiento o sin capacidad.
+*@
+
+@if (Calendario is null)
+{
+    <p class="vacio">Cargando calendario...</p>
+}
+else
+{
+    <div class="calendario-leyenda small mb-2">
+        <span><i class="cal-dia cal-libre"></i> Libre</span>
+        <span><i class="cal-dia cal-ocupado"></i> Reservada</span>
+        <span><i class="cal-dia cal-bloqueado"></i> Mantenimiento / no alcanza la capacidad</span>
+    </div>
+    <div class="table-responsive calendario">
+        <table class="table table-sm tabla-calendario mb-0">
+            <thead>
+                <tr>
+                    <th class="cal-hab">Habitación</th>
+                    @foreach (var d in Calendario.Dias)
+                    {
+                        <th class="@(d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? "cal-finde" : "")">
+                            <span class="cal-semana">@Semana(d)</span><br />@d.Day
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var h in Calendario.Habitaciones)
+                {
+                    var bloqueada = h.Estado == EstadoHabitacion.MANTENIMIENTO || h.Capacidad < MinimoHuespedes;
+                    <tr>
+                        <td class="cal-hab">
+                            <strong>@h.Numero</strong> <span class="text-muted small">@h.TipoHabitacion · @h.Capacidad p. · S/ @h.PrecioPorNoche.ToString("N0")</span>
+                        </td>
+                        @foreach (var d in Calendario.Dias)
+                        {
+                            var ocupado = h.DiasOcupados.Contains(d);
+                            var clase = bloqueada ? "cal-bloqueado" : ocupado ? "cal-ocupado" : "cal-libre";
+                            <td class="cal-celda @clase"
+                                title="@($"Hab. {h.Numero} · {d:dd/MM/yyyy}: {(bloqueada ? "no disponible" : ocupado ? "reservada" : "libre")}")"
+                                @onclick="() => Clic(d, ocupado || bloqueada)"></td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="small text-muted mt-2 mb-0">
+        Del @Calendario.Desde.ToString("dd/MM/yyyy") al @Calendario.Hasta.ToString("dd/MM/yyyy").
+    </p>
+}
+
+@code {
+    [Parameter] public Calendario? Calendario { get; set; }
+    [Parameter] public int MinimoHuespedes { get; set; } = 1;
+    [Parameter] public EventCallback<DateOnly> DiaSeleccionado { get; set; }
+
+    private static readonly string[] Dias = { "Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá" };
+    private static string Semana(DateOnly d) => Dias[(int)d.DayOfWeek];
+
+    private async Task Clic(DateOnly dia, bool noDisponible)
+    {
+        if (!noDisponible && DiaSeleccionado.HasDelegate)
+            await DiaSeleccionado.InvokeAsync(dia);
+    }
+}

@@ -1,0 +1,88 @@
+{
+  "annotations": {
+    "changelogDate": "20261124052417"
+  },
+  "applications": ["*"],
+  "documentation": "Perfil del usuario (cliente, recepcionista o administrador)",
+  "fields": [
+    {
+      "fieldName": "nombres",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "apellidos",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "correo",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "estado",
+      "fieldType": "EstadoUsuario",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "ACTIVO,INACTIVO,BLOQUEADO"
+    },
+    {
+      "fieldName": "intentosFallidos",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["required", "min"],
+      "fieldValidateRulesMin": "0"
+    },
+    {
+      "fieldName": "usuarioCreacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaCreacion",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioModificacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaModificacion",
+      "fieldType": "Instant"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Usuario",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "login",
+      "otherEntityName": "user",
+      "relationshipName": "user",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "documentoPersona",
+      "otherEntityRelationshipName": "usuario",
+      "relationshipName": "documentoPersona",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "telefonoPersona",
+      "otherEntityRelationshipName": "usuario",
+      "relationshipName": "telefonoPersona",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "reporteIncidencia",
+      "otherEntityRelationshipName": "usuario",
+      "relationshipName": "reporteIncidencia",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

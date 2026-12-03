@@ -1,0 +1,130 @@
+@page "/admin/reportes"
+@attribute [RequiereRol(Roles.Admin)]
+@inject ApiService Api
+
+@*
+    Flujo 5 del Administrador: reportes (/api/admin/hotel/reportes?anio=2026).
+    Reservas por mes, ingresos por mes, habitaciones más reservadas, reservas activas/canceladas,
+    porcentaje de ocupación y habitaciones en limpieza.
+*@
+
+<PageTitle>Reportes · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Reportes</h1>
+        <p>Estadísticas de reservas, ingresos y ocupación.</p>
+    </div>
+    <div class="d-flex gap-2 align-items-end">
+        <div>
+            <label class="form-label small">Año</label>
+            <select class="form-select" @bind="anio" @bind:after="Cargar">
+                @for (var a = DateTime.Today.Year + 1; a >= DateTime.Today.Year - 3; a--)
+                {
+                    <option value="@a">@a</option>
+                }
+            </select>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+
+@if (reporte is null)
+{
+    <p class="vacio">Cargando reportes...</p>
+}
+else
+{
+    <PanelResumen Datos="reporte.Resumen" />
+
+    <div class="reportes-grid mt-3">
+        <div class="panel">
+            <h2 class="h6 text-uppercase text-muted mb-3">Reservas por mes · @reporte.Anio</h2>
+            <div class="barras">
+                @foreach (var m in reporte.PorMes)
+                {
+                    <div class="barra-fila">
+                        <span class="barra-mes">@m.NombreMes</span>
+                        <div class="barra-pista"><div class="barra barra-reservas" style="width:@Porcentaje(m.Reservas, MaxReservas)%"></div></div>
+                        <span class="barra-valor">@m.Reservas</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2 class="h6 text-uppercase text-muted mb-3">Ingresos por mes · @reporte.Anio</h2>
+            <div class="barras">
+                @foreach (var m in reporte.PorMes)
+                {
+                    <div class="barra-fila">
+                        <span class="barra-mes">@m.NombreMes</span>
+                        <div class="barra-pista"><div class="barra barra-ingresos" style="width:@Porcentaje(m.Ingresos, MaxIngresos)%"></div></div>
+                        <span class="barra-valor">S/ @m.Ingresos.ToString("N0")</span>
+                    </div>
+                }
+            </div>
+            <p class="small text-muted mt-2 mb-0">Total del año: <strong>S/ @reporte.PorMes.Sum(m => m.Ingresos).ToString("N2")</strong></p>
+        </div>
+    </div>
+
+    <div class="panel mt-3">
+        <h2 class="h6 text-uppercase text-muted mb-3">Habitaciones más reservadas</h2>
+        @if (reporte.HabitacionesMasReservadas.Count == 0)
+        {
+            <p class="vacio">Aún no hay reservas.</p>
+        }
+        else
+        {
+            <table class="table tabla-hotel">
+                <thead>
+                    <tr><th>#</th><th>Habitación</th><th>Tipo</th><th class="text-num">Reservas</th><th class="text-num">Ingresos</th></tr>
+                </thead>
+                <tbody>
+                    @{ var puesto = 1; }
+                    @foreach (var h in reporte.HabitacionesMasReservadas)
+                    {
+                        <tr>
+                            <td>@(puesto++)</td>
+                            <td><strong>@h.Numero</strong></td>
+                            <td>@h.TipoHabitacion</td>
+                            <td class="text-num">@h.Reservas</td>
+                            <td class="text-num">S/ @h.Ingresos.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+}
+
+@code {
+    private int anio = DateTime.Today.Year;
+    private ReporteAnual? reporte;
+    private string? error;
+
+    private long MaxReservas => reporte?.PorMes.Max(m => m.Reservas) ?? 0;
+    private decimal MaxIngresos => reporte?.PorMes.Max(m => m.Ingresos) ?? 0;
+
+    protected override Task OnInitializedAsync() => Cargar();
+
+    private async Task Cargar()
+    {
+        error = null;
+        try
+        {
+            reporte = await Api.GetAsync<ReporteAnual>($"api/admin/hotel/reportes?anio={anio}");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private static string Porcentaje(decimal valor, decimal maximo) =>
+        maximo <= 0 ? "0" : Math.Round(valor * 100 / maximo, 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
+}

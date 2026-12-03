@@ -1,0 +1,50 @@
+@*
+    Cupones disponibles como tarjetas seleccionables.
+    Los que no aplican a la estadía se muestran deshabilitados con el motivo.
+*@
+
+@if (Promociones.Count == 0)
+{
+    <p class="small text-muted">No hay cupones vigentes para estas fechas.</p>
+}
+else
+{
+    <div class="cupones">
+        <button type="button"
+                class="cupon @(string.IsNullOrEmpty(Seleccionada) ? "cupon-activo" : "")"
+                @onclick="() => Elegir.InvokeAsync(null)"
+                disabled="@Deshabilitado">
+            <span class="cupon-codigo">Sin cupón</span>
+            <span class="cupon-texto">Pagar la tarifa normal</span>
+        </button>
+        @foreach (var p in Promociones)
+        {
+            var activo = string.Equals(p.CodigoPromocion, Seleccionada, StringComparison.OrdinalIgnoreCase);
+            <button type="button"
+                    class="cupon @(activo ? "cupon-activo" : "") @(p.Aplicable ? "" : "cupon-no-aplica")"
+                    title="@(p.Aplicable ? p.Descripcion : p.Motivo)"
+                    @onclick="() => Elegir.InvokeAsync(p.CodigoPromocion)"
+                    disabled="@(Deshabilitado || !p.Aplicable)">
+                <span class="cupon-codigo">🏷️ @p.CodigoPromocion</span>
+                <span class="cupon-valor">@p.ValorTexto</span>
+                <span class="cupon-texto">@p.Descripcion</span>
+                @if (p.Aplicable && p.DescuentoEstimado is decimal ahorro)
+                {
+                    <span class="cupon-ahorro">Ahorras S/ @ahorro.ToString("N2")</span>
+                }
+                else if (!p.Aplicable)
+                {
+                    <span class="cupon-motivo">@p.Motivo</span>
+                }
+                <span class="cupon-vence">Vence @p.FechaFin.ToString("dd/MM/yyyy")</span>
+            </button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public List<PromocionDisponible> Promociones { get; set; } = new();
+    [Parameter] public string? Seleccionada { get; set; }
+    [Parameter] public EventCallback<string?> Elegir { get; set; }
+    [Parameter] public bool Deshabilitado { get; set; }
+}

@@ -1,0 +1,353 @@
+@page "/cliente/buscar"
+@attribute [RequiereRol(Roles.Cliente)]
+@inject ApiService Api
+
+@*
+    Pasos 3 a 6 del Cliente:
+    3. Búsqueda: fecha y hora de llegada, fecha y hora de salida, huéspedes.
+       El cliente escribe la hora; si está fuera del horario del hotel se corrige sola y se le avisa
+       (llegada 00:00–24:00, salida 00:00–24:00; si llega hoy, no antes de la hora actual).
+    4. Habitaciones libres en esas fechas, con capacidad y sin mantenimiento.
+    5. Selección: noches × precio por noche, con un cupón elegido de la lista (/api/cliente/promociones).
+       Al cambiar cualquier dato (fechas, horas o huéspedes) se actualiza TODO: habitaciones, cupones y resumen.
+    6. Resumen y [GUARDAR RESERVA] → estado PENDIENTE_PAGO.
+*@
+
+<PageTitle>Reservar · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Reservar habitación</h1>
+        <p>Elige tus fechas, horas y cantidad de huéspedes. Todo se actualiza al instante.</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+
+@if (reservaCreada is not null)
+{
+    <div class="panel">
+        <div class="alerta alerta-ok">Tu reserva fue guardada. Tienes 24 horas para realizar el pago.</div>
+        <ReservaDetalle Reserva="reservaCreada" />
+        <div class="d-flex gap-2 mt-3">
+            <a class="btn btn-primary" href="@($"cliente/mis-reservas?pagar={reservaCreada.Id}")">Realizar pago</a>
+            <button class="btn btn-outline-secondary" @onclick="NuevaBusqueda">Hacer otra reserva</button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="panel mb-3">
+        <div class="filtros mb-0">
+            <div>
+                <label class="form-label small">Fecha de entrada</label>
+                <input type="date" class="form-control" value="@entrada.ToString("yyyy-MM-dd")" min="@Hoy.ToString("yyyy-MM-dd")"
+                       @onchange="e => CambiarFecha(true, e)" />
+            </div>
+            <div>
+                <label class="form-label small">Hora de llegada</label>
+                <input type="time" class="form-control @(ErrorLlegada is null ? "" : "is-invalid")" value="@horaEntrada"
+                       @onchange="e => CambiarHora(true, e)" />
+            </div>
+            <div>
+                <label class="form-label small">Fecha de salida</label>
+                <input type="date" class="form-control" value="@salida.ToString("yyyy-MM-dd")" min="@entrada.AddDays(1).ToString("yyyy-MM-dd")"
+                       @onchange="e => CambiarFecha(false, e)" />
+            </div>
+            <div>
+                <label class="form-label small">Hora de salida</label>
+                <input type="time" class="form-control @(ErrorSalida is null ? "" : "is-invalid")" value="@horaSalida"
+                       @onchange="e => CambiarHora(false, e)" />
+            </div>
+            <div>
+                <label class="form-label small">Huéspedes</label>
+                <input type="number" class="form-control" value="@huespedes" min="1" max="10" style="max-width:7rem"
+                       @onchange="CambiarHuespedes" />
+            </div>
+            @if (cargando)
+            {
+                <span class="small text-muted align-self-end pb-2">Actualizando...</span>
+            }
+        </div>
+        <p class="small text-muted mt-2 mb-0">Elige la hora de llegada (check-in) y de salida (check-out) que prefieras · @Noches noche(s).</p>
+        @if (ErrorLlegada is not null)
+        {
+            <div class="validation-message small mt-1">@ErrorLlegada</div>
+        }
+        @if (ErrorSalida is not null)
+        {
+            <div class="validation-message small mt-1">@ErrorSalida</div>
+        }
+    </div>
+
+    @if (seleccion is not null && cotizacion is not null)
+    {
+        <div class="panel">
+            <h2 class="h5 mb-3">Resumen de tu reserva</h2>
+            <dl class="detalle-grid">
+                <div><dt>Habitación</dt><dd>@cotizacion.Habitacion · @cotizacion.TipoHabitacion</dd></div>
+                <div><dt>Huéspedes</dt><dd>@cotizacion.CantidadHuespedes</dd></div>
+                <div><dt>Llegada</dt><dd>@cotizacion.FechaEntrada.ToString("dd/MM/yyyy") · @cotizacion.HoraEntrada</dd></div>
+                <div><dt>Salida</dt><dd>@cotizacion.FechaSalida.ToString("dd/MM/yyyy") · @cotizacion.HoraSalida</dd></div>
+                <div><dt>Cantidad de noches</dt><dd>@cotizacion.CantidadNoches</dd></div>
+                <div><dt>Estado al guardar</dt><dd><EstadoBadge Estado="PENDIENTE_PAGO" /></dd></div>
+            </dl>
+
+            <h3 class="h6 text-uppercase text-muted mt-4 mb-2">Cupones disponibles para @huespedes huésped(es) y @Noches noche(s)</h3>
+            <SelectorPromocion Promociones="promociones" Seleccionada="@cotizacion.CodigoPromocion" Elegir="ElegirPromocion" Deshabilitado="cargando" />
+
+            <div class="calculo">
+                <div><span>@cotizacion.CantidadNoches noche(s) × S/ @cotizacion.PrecioPorNoche.ToString("N2")</span><span>S/ @cotizacion.Subtotal.ToString("N2")</span></div>
+                @if (cotizacion.Descuento > 0)
+                {
+                    <div class="calculo-descuento"><span>Cupón @cotizacion.CodigoPromocion · @cotizacion.DescripcionPromocion</span><span>− S/ @cotizacion.Descuento.ToString("N2")</span></div>
+                }
+                <div class="calculo-total"><span>Importe total</span><span>S/ @cotizacion.ImporteTotal.ToString("N2")</span></div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+                <button class="btn btn-primary btn-lg" @onclick="GuardarReserva" disabled="@(cargando || HorasInvalidas)">
+                    @(cargando ? "Guardando..." : "Guardar reserva")
+                </button>
+                <button class="btn btn-outline-secondary btn-lg" @onclick="ElegirOtra" disabled="@cargando">
+                    Elegir otra habitación
+                </button>
+            </div>
+        </div>
+    }
+    else if (habitaciones is not null)
+    {
+        @if (!string.IsNullOrEmpty(avisoSeleccion))
+        {
+            <div class="alerta alerta-error">@avisoSeleccion</div>
+        }
+        @if (habitaciones.Count == 0)
+        {
+            <div class="panel">
+                <p class="vacio mb-0">No hay habitaciones disponibles para esas fechas y @huespedes huésped(es). Prueba con otras fechas.</p>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">@habitaciones.Count habitación(es) disponible(s) del @entrada.ToString("dd/MM/yyyy") (@horaEntrada) al @salida.ToString("dd/MM/yyyy") (@horaSalida) para @huespedes huésped(es). Solo se muestran las habitaciones adecuadas para esa cantidad de personas.</p>
+            <div class="tarjetas">
+                @foreach (var h in habitaciones)
+                {
+                    <div class="tarjeta tarjeta-habitacion">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h2>@h.TipoHabitacion @h.Numero</h2>
+                            <span class="estado estado-DISPONIBLE">Disponible</span>
+                        </div>
+                        <p>Capacidad: @h.Capacidad persona(s)</p>
+                        <p>Precio: S/ @h.PrecioPorNoche.ToString("N2") por noche</p>
+                        <p class="importe">@h.Noches noche(s) × S/ @h.PrecioPorNoche.ToString("N0") = <strong>S/ @h.Importe.ToString("N2")</strong></p>
+                        <button class="btn btn-primary w-100 mt-2" @onclick="() => Seleccionar(h)" disabled="@(cargando || HorasInvalidas)">Seleccionar</button>
+                    </div>
+                }
+            </div>
+        }
+    }
+}
+
+@code {
+    private static DateOnly Hoy => DateOnly.FromDateTime(DateTime.Today);
+
+    private DateOnly entrada = Hoy.AddDays(1);
+    private DateOnly salida = Hoy.AddDays(3);
+    private string horaEntrada = "14:00";
+    private string horaSalida = "12:00";
+    private int huespedes = 2;
+    private int Noches => salida.DayNumber - entrada.DayNumber;
+
+    private List<HabitacionDisponible>? habitaciones;
+    private HabitacionDisponible? seleccion;
+    private Cotizacion? cotizacion;
+    private List<PromocionDisponible> promociones = new();
+    private ReservaResumen? reservaCreada;
+
+    private string? avisoSeleccion;
+    private bool cargando;
+    private string? error;
+
+    protected override Task OnInitializedAsync() => Actualizar();
+
+    // ------------------------------------------------------------------ cambios de los filtros
+
+    private async Task CambiarFecha(bool esEntrada, ChangeEventArgs e)
+    {
+        if (!DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var fecha)) return;
+        var noches = Math.Max(1, Noches);
+        if (esEntrada) entrada = fecha; else salida = fecha;
+        await Redibujar();
+
+        if (esEntrada)
+        {
+            if (entrada < Hoy) entrada = Hoy;
+            if (salida <= entrada) salida = entrada.AddDays(noches);
+        }
+        else if (salida <= entrada)
+        {
+            salida = entrada.AddDays(1);
+        }
+        await Actualizar();
+    }
+
+    private async Task CambiarHora(bool esLlegada, ChangeEventArgs e)
+    {
+        var texto = e.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(texto)) return;
+        // El navegador puede enviar "18:00:00": se guarda siempre como HH:mm.
+        if (TimeOnly.TryParse(texto, out var hora)) texto = hora.ToString("HH:mm");
+        if (esLlegada) horaEntrada = texto; else horaSalida = texto;
+        await Redibujar();
+        await Actualizar();
+    }
+
+    private async Task CambiarHuespedes(ChangeEventArgs e)
+    {
+        var texto = e.Value?.ToString();
+        huespedes = int.TryParse(texto, out var n) ? n : 0;
+        await Redibujar();
+        huespedes = Math.Clamp(huespedes, 1, 10);
+        await Actualizar();
+    }
+
+    /// <summary>
+    /// Dibuja el valor tal como lo escribió el cliente antes de corregirlo; así, si la corrección
+    /// lo deja igual al valor anterior, el campo igual se actualiza en pantalla.
+    /// </summary>
+    private async Task Redibujar()
+    {
+        StateHasChanged();
+        await Task.Yield();
+    }
+
+    /// <summary>
+    /// El cliente elige libremente su hora de llegada y de salida. No se corrige nada en silencio:
+    /// si la hora no es válida (o ya pasó, cuando llega hoy) se muestra el motivo y no deja continuar.
+    /// </summary>
+    private string? ErrorLlegada
+    {
+        get
+        {
+            if (!TimeOnly.TryParse(horaEntrada, out var llegada)) return "Ingresa una hora de llegada válida (por ejemplo 14:00).";
+            if (entrada == Hoy && llegada < TimeOnly.FromDateTime(DateTime.Now))
+                return $"Esa hora de llegada ya pasó (son las {DateTime.Now.ToString("HH:mm")}). Elige una hora posterior o cambia la fecha.";
+            return null;
+        }
+    }
+
+    private string? ErrorSalida => TimeOnly.TryParse(horaSalida, out _) ? null : "Ingresa una hora de salida válida (por ejemplo 12:00).";
+
+    private bool HorasInvalidas => ErrorLlegada is not null || ErrorSalida is not null;
+
+    /// <summary>
+    /// Vuelve a calcular todo con los datos actuales: habitaciones libres y, si había una elegida,
+    /// su cotización y la lista de cupones (que dependen de las noches y de los huéspedes).
+    /// </summary>
+    private async Task Actualizar()
+    {
+        avisoSeleccion = null;
+        await Ejecutar(async () =>
+        {
+            habitaciones = await Api.GetAsync<List<HabitacionDisponible>>(
+                $"api/cliente/disponibilidad?entrada={entrada:yyyy-MM-dd}&salida={salida:yyyy-MM-dd}&huespedes={huespedes}") ?? new();
+
+            if (seleccion is null) return;
+
+            var sigue = habitaciones.FirstOrDefault(h => h.Id == seleccion.Id);
+            if (sigue is null)
+            {
+                avisoSeleccion = $"La habitación {seleccion.Numero} ya no está disponible para esas fechas o no alcanza para {huespedes} huésped(es). Elige otra.";
+                seleccion = null;
+                cotizacion = null;
+                promociones = new();
+                return;
+            }
+            seleccion = sigue;
+            await CargarPromocionesYCotizar(cotizacion?.CodigoPromocion);
+        });
+    }
+
+    private async Task CargarPromocionesYCotizar(string? codigoPreferido)
+    {
+        promociones = await Api.GetAsync<List<PromocionDisponible>>(
+            $"api/cliente/promociones?entrada={entrada:yyyy-MM-dd}&salida={salida:yyyy-MM-dd}&huespedes={huespedes}&habitacionId={seleccion!.Id}") ?? new();
+
+        // El cupón elegido se mantiene solo si sigue aplicando con los nuevos datos.
+        var codigo = promociones.Any(p => p.Aplicable && string.Equals(p.CodigoPromocion, codigoPreferido, StringComparison.OrdinalIgnoreCase))
+            ? codigoPreferido
+            : null;
+        cotizacion = await Api.PostJsonAsync<Cotizacion>("api/cliente/reservas/cotizar", Solicitud(codigo));
+    }
+
+    // ------------------------------------------------------------------ selección y guardado
+
+    private async Task Seleccionar(HabitacionDisponible h)
+    {
+        seleccion = h;
+        avisoSeleccion = null;
+        await Ejecutar(() => CargarPromocionesYCotizar(null));
+    }
+
+    private async Task ElegirPromocion(string? codigo)
+    {
+        if (seleccion is null) return;
+        await Ejecutar(async () =>
+            cotizacion = await Api.PostJsonAsync<Cotizacion>("api/cliente/reservas/cotizar", Solicitud(codigo)));
+    }
+
+    private void ElegirOtra()
+    {
+        seleccion = null;
+        cotizacion = null;
+        promociones = new();
+        error = null;
+    }
+
+    private async Task GuardarReserva()
+    {
+        if (seleccion is null) return;
+        await Ejecutar(async () =>
+            reservaCreada = await Api.PostJsonAsync<ReservaResumen>("api/cliente/reservas", Solicitud(cotizacion?.CodigoPromocion)));
+    }
+
+    private CotizarRequest Solicitud(string? codigo) => new()
+    {
+        HabitacionId = seleccion!.Id,
+        FechaEntrada = entrada,
+        FechaSalida = salida,
+        CantidadHuespedes = huespedes,
+        HoraEntrada = horaEntrada,
+        HoraSalida = horaSalida,
+        CodigoPromocion = string.IsNullOrWhiteSpace(codigo) ? null : codigo
+    };
+
+    private async Task NuevaBusqueda()
+    {
+        reservaCreada = null;
+        ElegirOtra();
+        await Actualizar();
+    }
+
+    private async Task Ejecutar(Func<Task> accion)
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            await accion();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

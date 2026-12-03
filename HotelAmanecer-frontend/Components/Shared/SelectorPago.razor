@@ -1,0 +1,120 @@
+@*
+    Selector de pago (simulado): Tarjeta, Yape o Plin.
+    El prefijo del n.° de operación es fijo según el método (PT-, PY-, PP-)
+    y el usuario solo escribe los dígitos del código de operación.
+*@
+
+<div class="selector-pago">
+    <div class="metodos-pago">
+        @foreach (var metodo in PagoRequest.Disponibles)
+        {
+            <button type="button"
+                    class="metodo @(Pago.MetodoPago == metodo ? "metodo-activo" : "")"
+                    @onclick="() => ElegirMetodo(metodo)"
+                    disabled="@Deshabilitado">
+                @Icono(metodo) @PagoRequest.NombreDe(metodo)
+            </button>
+        }
+    </div>
+
+    <p class="small text-muted mt-3 mb-2">@Instruccion(Pago.MetodoPago)</p>
+
+    <label class="form-label small">@(Pago.MetodoPago == MetodoPago.TARJETA ? "N.° de voucher" : "N.° de operación")</label>
+    <div class="input-group codigo-operacion">
+        <span class="input-group-text prefijo">@PagoRequest.PrefijoDe(Pago.MetodoPago)-</span>
+        <input class="form-control @(string.IsNullOrEmpty(digitos) ? "" : EsValido ? "is-valid" : "is-invalid")"
+               value="@digitos"
+               @oninput="AlEscribir"
+               inputmode="numeric"
+               placeholder="Solo números (6 a 12)"
+               disabled="@Deshabilitado" />
+    </div>
+    @if (TieneNoNumericos)
+    {
+        <div class="validation-message small mt-1">Solo se permiten números: revisa la letra, espacio o símbolo que ingresaste (@Invalidos).</div>
+    }
+    else if (!string.IsNullOrEmpty(digitos) && !EsValido)
+    {
+        <div class="validation-message small mt-1">El código debe tener entre 6 y 12 dígitos (llevas @digitos.Length).</div>
+    }
+    else if (EsValido)
+    {
+        <div class="small text-success mt-1">✔ Código completo: @Pago.NumeroOperacion</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PagoRequest Pago { get; set; } = default!;
+    [Parameter] public bool Deshabilitado { get; set; }
+
+    /// <summary>
+    /// Avisa a la página cada vez que cambia el método o el código, para que vuelva a evaluar
+    /// si el botón "Pagar" se habilita (antes la página no se enteraba y el botón quedaba deshabilitado).
+    /// </summary>
+    [Parameter] public EventCallback AlCambiar { get; set; }
+
+    /// <summary>Lo que el usuario escribió o pegó, tal cual (no se borra nada).</summary>
+    private string digitos = string.Empty;
+
+    private bool TieneNoNumericos => digitos.Any(ch => !char.IsDigit(ch));
+
+    /// <summary>Caracteres que no son números, para mostrarle al usuario cuál está mal.</summary>
+    private string Invalidos => string.Join(", ", digitos.Where(ch => !char.IsDigit(ch)).Distinct()
+        .Select(ch => char.IsWhiteSpace(ch) ? "espacio" : $"\"{ch}\""));
+
+    /// <summary>True cuando el código tiene entre 6 y 12 dígitos.</summary>
+    public bool EsValido => digitos.Length is >= 6 and <= 12 && digitos.All(char.IsDigit);
+
+    protected override void OnParametersSet()
+    {
+        if (!PagoRequest.Disponibles.Contains(Pago.MetodoPago))
+            Pago.MetodoPago = MetodoPago.YAPE;
+        Actualizar();
+    }
+
+    private async Task ElegirMetodo(MetodoPago metodo)
+    {
+        Pago.MetodoPago = metodo;
+        Actualizar();
+        await AlCambiar.InvokeAsync();
+    }
+
+    /// <summary>
+    /// Se guarda exactamente lo que se escribió. Si hay letras o símbolos, o no tiene
+    /// entre 6 y 12 dígitos, se muestra el error y "Pagar" sigue deshabilitado
+    /// (EsValido = false). No se borra nada para que el usuario vea dónde se equivocó.
+    /// </summary>
+    private async Task AlEscribir(ChangeEventArgs e)
+    {
+        digitos = e.Value?.ToString() ?? string.Empty;
+        Actualizar();
+        await AlCambiar.InvokeAsync();
+    }
+
+    private void Actualizar() =>
+        Pago.NumeroOperacion = $"{PagoRequest.PrefijoDe(Pago.MetodoPago)}-{digitos}";
+
+    /// <summary>Lo usa la página después de un pago para limpiar el campo.</summary>
+    public void Limpiar()
+    {
+        digitos = string.Empty;
+        Actualizar();
+        StateHasChanged();
+    }
+
+    private static string Icono(MetodoPago m) => m switch
+    {
+        MetodoPago.TARJETA => "💳",
+        MetodoPago.YAPE => "📱",
+        MetodoPago.PLIN => "📲",
+        _ => ""
+    };
+
+    private static string Instruccion(MetodoPago m) => m switch
+    {
+        MetodoPago.TARJETA => "Paga con tu tarjeta en el POS y escribe los números del voucher.",
+        MetodoPago.YAPE => "Yapea al número del Hotel El Amanecer y escribe los números de la operación.",
+        MetodoPago.PLIN => "Envía tu Plin al número del Hotel El Amanecer y escribe los números de la operación.",
+        _ => string.Empty
+    };
+}

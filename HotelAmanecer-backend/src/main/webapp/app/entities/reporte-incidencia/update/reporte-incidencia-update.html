@@ -1,0 +1,203 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-reporte-incidencia-heading"
+        data-cy="ReporteIncidenciaCreateUpdateHeading"
+        jhiTranslate="elHotelAmanecerApp.reporteIncidencia.home.createOrEditLabel"
+      >
+        Crear o editar Reporte Incidencia
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let tipoIncidenciaRef = editForm.get('tipoIncidencia')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_tipoIncidencia" jhiTranslate="elHotelAmanecerApp.reporteIncidencia.tipoIncidencia"
+            >Tipo Incidencia</label
+          >
+          <select
+            class="form-select"
+            name="tipoIncidencia"
+            formControlName="tipoIncidencia"
+            id="field_tipoIncidencia"
+            data-cy="tipoIncidencia"
+          >
+            <option [ngValue]="null">{{ 'elHotelAmanecerApp.TipoIncidencia.null' | translate }}</option>
+            @for (tipoIncidencia of tipoIncidenciaValues; track $index) {
+              <option [value]="tipoIncidencia">{{ 'elHotelAmanecerApp.TipoIncidencia.' + tipoIncidencia | translate }}</option>
+            }
+          </select>
+          @if (tipoIncidenciaRef.invalid && (tipoIncidenciaRef.dirty || tipoIncidenciaRef.touched)) {
+            <div>
+              @if (tipoIncidenciaRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let mensajeRef = editForm.get('mensaje')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_mensaje" jhiTranslate="elHotelAmanecerApp.reporteIncidencia.mensaje">Mensaje</label>
+          <input type="text" class="form-control" name="mensaje" id="field_mensaje" data-cy="mensaje" formControlName="mensaje" />
+          @if (mensajeRef.invalid && (mensajeRef.dirty || mensajeRef.touched)) {
+            <div>
+              @if (mensajeRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let estadoRevisionRef = editForm.get('estadoRevision')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_estadoRevision" jhiTranslate="elHotelAmanecerApp.reporteIncidencia.estadoRevision"
+            >Estado Revision</label
+          >
+          <select
+            class="form-select"
+            name="estadoRevision"
+            formControlName="estadoRevision"
+            id="field_estadoRevision"
+            data-cy="estadoRevision"
+          >
+            <option [ngValue]="null">{{ 'elHotelAmanecerApp.EstadoRevision.null' | translate }}</option>
+            @for (estadoRevision of estadoRevisionValues; track $index) {
+              <option [value]="estadoRevision">{{ 'elHotelAmanecerApp.EstadoRevision.' + estadoRevision | translate }}</option>
+            }
+          </select>
+          @if (estadoRevisionRef.invalid && (estadoRevisionRef.dirty || estadoRevisionRef.touched)) {
+            <div>
+              @if (estadoRevisionRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioCreacion" jhiTranslate="elHotelAmanecerApp.reporteIncidencia.usuarioCreacion"
+            >Usuario Creacion</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="usuarioCreacion"
+            id="field_usuarioCreacion"
+            data-cy="usuarioCreacion"
+            formControlName="usuarioCreacion"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaCreacion" jhiTranslate="elHotelAmanecerApp.reporteIncidencia.fechaCreacion"
+            >Fecha Creacion</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaCreacion"
+              data-cy="fechaCreacion"
+              type="datetime-local"
+              class="form-control"
+              name="fechaCreacion"
+              formControlName="fechaCreacion"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioModificacion" jhiTranslate="elHotelAmanecerApp.reporteIncidencia.usuarioModificacion"
+            >Usuario Modificacion</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="usuarioModificacion"
+            id="field_usuarioModificacion"
+            data-cy="usuarioModificacion"
+            formControlName="usuarioModificacion"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaModificacion" jhiTranslate="elHotelAmanecerApp.reporteIncidencia.fechaModificacion"
+            >Fecha Modificacion</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaModificacion"
+              data-cy="fechaModificacion"
+              type="datetime-local"
+              class="form-control"
+              name="fechaModificacion"
+              formControlName="fechaModificacion"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioTemporal" jhiTranslate="elHotelAmanecerApp.reporteIncidencia.usuarioTemporal"
+            >Usuario Temporal</label
+          >
+          <select
+            class="form-select"
+            id="field_usuarioTemporal"
+            data-cy="usuarioTemporal"
+            name="usuarioTemporal"
+            formControlName="usuarioTemporal"
+            [compareWith]="compareUsuarioTemporal"
+          >
+            <option [ngValue]="null"></option>
+            @for (usuarioTemporalOption of usuarioTemporalsSharedCollection(); track $index) {
+              <option [ngValue]="usuarioTemporalOption">{{ usuarioTemporalOption.id }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuario" jhiTranslate="elHotelAmanecerApp.reporteIncidencia.usuario">Usuario</label>
+          <select
+            class="form-select"
+            id="field_usuario"
+            data-cy="usuario"
+            name="usuario"
+            formControlName="usuario"
+            [compareWith]="compareUsuario"
+          >
+            <option [ngValue]="null"></option>
+            @for (usuarioOption of usuariosSharedCollection(); track $index) {
+              <option [ngValue]="usuarioOption">{{ usuarioOption.correo }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

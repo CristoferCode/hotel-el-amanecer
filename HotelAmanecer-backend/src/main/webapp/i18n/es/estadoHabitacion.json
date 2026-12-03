@@ -1,0 +1,11 @@
+{
+  "elHotelAmanecerApp": {
+    "EstadoHabitacion": {
+      "null": "",
+      "DISPONIBLE": "DISPONIBLE",
+      "OCUPADA": "OCUPADA",
+      "LIMPIEZA": "LIMPIEZA",
+      "MANTENIMIENTO": "MANTENIMIENTO"
+    }
+  }
+}

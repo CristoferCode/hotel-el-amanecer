@@ -1,0 +1,158 @@
+@page "/recuperar"
+@attribute [AllowAnonymous]
+@inject ApiService Api
+
+@*
+    ¿Olvidaste tu contraseña?
+    1. El usuario escribe su correo → POST /api/registro/recuperar envía un código de 6 dígitos.
+    2. Escribe el código y la nueva contraseña → POST /api/registro/restablecer.
+*@
+
+<PageTitle>Recuperar contraseña · Hotel Amanecer</PageTitle>
+
+<link rel="stylesheet" href="Login.css" />
+
+<div class="login-page">
+    <section class="login-card" aria-labelledby="recuperar-title">
+        <div class="login-brand login-brand-logo login-brand-logo-sm">
+            <img src="img/logo-hotel.png" alt="Hotel El Amanecer" />
+        </div>
+
+        <div class="login-heading">
+            <h1 id="recuperar-title">@(paso == 3 ? "Contraseña actualizada" : "Recuperar contraseña")</h1>
+            <p>
+                @(paso == 1 ? "Escribe el correo de tu cuenta y te enviaremos un código."
+                  : paso == 2 ? $"Ingresa el código que enviamos a {correo} y tu nueva contraseña."
+                  : "Ya puedes iniciar sesión con tu nueva contraseña.")
+            </p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alerta alerta-error">@error</div>
+        }
+        @if (!string.IsNullOrEmpty(info))
+        {
+            <div class="alerta alerta-ok">@info</div>
+        }
+
+        @if (paso == 1)
+        {
+            <form @onsubmit="EnviarCodigo" @onsubmit:preventDefault>
+                <label class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control form-control-lg" @bind="correo" @bind:event="oninput" placeholder="nombre@gmail.com" autocomplete="email" />
+                <button class="login-button mt-3" type="submit" disabled="@(cargando || string.IsNullOrWhiteSpace(correo))">
+                    @(cargando ? "Enviando..." : "Enviar código")
+                </button>
+            </form>
+        }
+        else if (paso == 2)
+        {
+            @if (!string.IsNullOrEmpty(codigoDemo))
+            {
+                <div class="alerta demo-codigo">
+                    <strong>Modo demostración:</strong> tu código es <code>@codigoDemo</code>.
+                </div>
+            }
+            <EditForm Model="restablecer" OnValidSubmit="Cambiar">
+                <DataAnnotationsValidator />
+                <label class="form-label">Código de 6 dígitos</label>
+                <InputText class="form-control form-control-lg codigo-input" @bind-Value="restablecer.Codigo" maxlength="6" inputmode="numeric" autocomplete="one-time-code" />
+                <ValidationMessage For="() => restablecer.Codigo" />
+
+                <label class="form-label mt-3">Nueva contraseña</label>
+                <div class="input-group">
+                    <input type="@(verPassword ? "text" : "password")" class="form-control" @bind="restablecer.Password" @bind:event="oninput" autocomplete="new-password" />
+                    <button type="button" class="btn btn-outline-secondary btn-ojo" @onclick="() => verPassword = !verPassword" aria-label="Mostrar u ocultar contraseña">@(verPassword ? "🙈" : "👁")</button>
+                </div>
+                <ValidationMessage For="() => restablecer.Password" />
+
+                <label class="form-label mt-3">Confirmar contraseña</label>
+                <input type="@(verPassword ? "text" : "password")" class="form-control" @bind="restablecer.ConfirmarPassword" @bind:event="oninput" autocomplete="new-password" />
+                <ValidationMessage For="() => restablecer.ConfirmarPassword" />
+
+                <ul class="reglas-password mt-2">
+                    <li class="@(restablecer.Password.Length >= 6 ? "ok" : "")">Mínimo 6 caracteres</li>
+                    <li class="@(restablecer.Password.Any(char.IsLetter) ? "ok" : "")">Una letra</li>
+                    <li class="@(restablecer.Password.Any(char.IsDigit) ? "ok" : "")">Un número</li>
+                    <li class="@(restablecer.Password.Any(c => !char.IsLetterOrDigit(c)) ? "ok" : "")">Un carácter especial</li>
+                </ul>
+
+                <button class="login-button mt-2" type="submit" disabled="@cargando">
+                    @(cargando ? "Guardando..." : "Cambiar contraseña")
+                </button>
+            </EditForm>
+            <div class="mt-3 small text-center">
+                <button class="btn btn-link p-0" @onclick="ReenviarCodigo" disabled="@cargando">Reenviar código</button>
+            </div>
+        }
+        else
+        {
+            <a class="login-button text-decoration-none" href="login">Ir a iniciar sesión</a>
+        }
+
+        <p class="login-footer"><a href="login">Volver al inicio de sesión</a></p>
+    </section>
+</div>
+
+@code {
+    private int paso = 1;
+    private string correo = string.Empty;
+    private string? codigoDemo;
+    private bool cargando;
+    private bool verPassword;
+    private string? error;
+    private string? info;
+    private RestablecerRequest restablecer = new();
+
+    private async Task EnviarCodigo()
+    {
+        await Ejecutar(async () =>
+        {
+            var respuesta = await Api.PostJsonAsync<RegistroResponse>("api/registro/recuperar",
+                new { correo = correo.Trim().ToLowerInvariant() });
+            info = respuesta?.Mensaje;
+            codigoDemo = respuesta?.CodigoDemo;
+            paso = 2;
+        });
+    }
+
+    // Al pedir un código nuevo, el anterior deja de valer: se borra lo escrito
+    // (código y contraseñas) y los mensajes de validación del formulario.
+    private async Task ReenviarCodigo()
+    {
+        restablecer = new RestablecerRequest();
+        verPassword = false;
+        await EnviarCodigo();
+    }
+
+    private async Task Cambiar()
+    {
+        restablecer.Correo = correo.Trim().ToLowerInvariant();
+        await Ejecutar(async () =>
+        {
+            var respuesta = await Api.PostJsonAsync<MensajeResponse>("api/registro/restablecer", restablecer);
+            info = respuesta?.Mensaje;
+            paso = 3;
+        });
+    }
+
+    private async Task Ejecutar(Func<Task> accion)
+    {
+        cargando = true;
+        error = null;
+        info = null;
+        try
+        {
+            await accion();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

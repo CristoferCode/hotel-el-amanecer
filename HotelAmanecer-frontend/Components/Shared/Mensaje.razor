@@ -1,0 +1,10 @@
+@* Mensaje de validación debajo de un campo (solo se muestra si hay texto). *@
+@if (!string.IsNullOrEmpty(Texto))
+{
+    <div class="@(Tipo == "aviso" ? "aviso-campo" : "validation-message")">@Texto</div>
+}
+
+@code {
+    [Parameter] public string? Texto { get; set; }
+    [Parameter] public string Tipo { get; set; } = "error";
+}

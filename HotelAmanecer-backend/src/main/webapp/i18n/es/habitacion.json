@@ -1,0 +1,36 @@
+{
+  "elHotelAmanecerApp": {
+    "habitacion": {
+      "home": {
+        "title": "Habitacions",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Habitacion",
+        "createOrEditLabel": "Crear o editar Habitacion",
+        "notFound": "Ningún Habitacions encontrado"
+      },
+      "created": "Un nuevo Habitacion ha sido creado con el identificador {{ param }}",
+      "updated": "Un Habitacion ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Habitacion ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Habitacion {{ id }}?"
+      },
+      "detail": {
+        "title": "Habitacion"
+      },
+      "id": "ID",
+      "tipoHabitacion": "Tipo Habitacion",
+      "numero": "Numero",
+      "capacidad": "Capacidad",
+      "precioPorNoche": "Precio Por Noche",
+      "estado": "Estado",
+      "fechaFinLimpieza": "Fecha Fin Limpieza",
+      "usuarioCreacion": "Usuario Creacion",
+      "fechaCreacion": "Fecha Creacion",
+      "usuarioModificacion": "Usuario Modificacion",
+      "fechaModificacion": "Fecha Modificacion",
+      "help": {
+        "fechaFinLimpieza": "Hora en que termina la limpieza; luego pasa a DISPONIBLE"
+      }
+    }
+  }
+}

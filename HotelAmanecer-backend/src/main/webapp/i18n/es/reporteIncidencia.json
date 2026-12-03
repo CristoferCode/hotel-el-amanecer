@@ -1,0 +1,32 @@
+{
+  "elHotelAmanecerApp": {
+    "reporteIncidencia": {
+      "home": {
+        "title": "Reporte Incidencias",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Reporte Incidencia",
+        "createOrEditLabel": "Crear o editar Reporte Incidencia",
+        "notFound": "Ningún Reporte Incidencias encontrado"
+      },
+      "created": "Un nuevo Reporte Incidencia ha sido creado con el identificador {{ param }}",
+      "updated": "Un Reporte Incidencia ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Reporte Incidencia ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Reporte Incidencia {{ id }}?"
+      },
+      "detail": {
+        "title": "Reporte Incidencia"
+      },
+      "id": "ID",
+      "tipoIncidencia": "Tipo Incidencia",
+      "mensaje": "Mensaje",
+      "estadoRevision": "Estado Revision",
+      "usuarioCreacion": "Usuario Creacion",
+      "fechaCreacion": "Fecha Creacion",
+      "usuarioModificacion": "Usuario Modificacion",
+      "fechaModificacion": "Fecha Modificacion",
+      "usuarioTemporal": "Usuario Temporal",
+      "usuario": "Usuario"
+    }
+  }
+}

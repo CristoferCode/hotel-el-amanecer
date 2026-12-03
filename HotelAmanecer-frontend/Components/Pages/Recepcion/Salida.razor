@@ -1,0 +1,251 @@
+@page "/recepcion/salida"
+@attribute [RequiereRol(Roles.Recepcionista, Roles.Admin)]
+@inject ApiService Api
+
+@*
+    Flujo 2 del Recepcionista: salida del huésped (check-out).
+    - Lista de reservas ACTIVAS (huéspedes alojados) con buscador en vivo.
+    - O escanear el QR.
+    Confirmar salida → reserva CERRADA y habitación en LIMPIEZA.
+*@
+
+<PageTitle>Salida · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Salida del huésped</h1>
+        <p>Busca al huésped alojado o escanea su QR y registra la salida.</p>
+    </div>
+    <button class="btn btn-outline-primary" @onclick="Cargar" disabled="@cargando">↻ Actualizar lista</button>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+
+<div class="recepcion-grid">
+    <div class="panel">
+        <h2 class="h6 text-uppercase text-muted mb-2">Huéspedes alojados (reservas activas)</h2>
+        <ListaReservas Reservas="salidas" SeleccionadaId="reserva?.Id" AlElegir="Elegir" Marcar="salida"
+                       Vacio="No hay huéspedes alojados en este momento." />
+    </div>
+
+    <div>
+        <div class="panel mb-3">
+            <h2 class="h6 text-uppercase text-muted mb-2">Escanear QR</h2>
+            <LectorQr @ref="lector" CodigoLeido="BuscarPorCodigo" Ocupado="cargando" />
+        </div>
+
+        @if (reserva is not null)
+        {
+            <div class="panel">
+                <div class="d-flex justify-content-end mb-2">
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="Deseleccionar" disabled="@cargando">✕ Cancelar · buscar otra</button>
+                </div>
+                <ReservaDetalle Reserva="reserva" />
+
+                @if (reserva.Estado == EstadoReserva.ACTIVA)
+                {
+                    @if (liquidacion is not null)
+                    {
+                        var l = liquidacion;
+                        <div class="liquidacion @(l.Anticipada ? "liquidacion-anticipada" : "")">
+                            <h3 class="h6 mb-2">Liquidación de salida</h3>
+                            @if (l.Anticipada)
+                            {
+                                <div class="aviso-anticipada">
+                                    ⚠ <strong>Salida anticipada:</strong> el huésped usó <strong>@l.NochesUsadas de @l.NochesReservadas noche(s)</strong>
+                                    (salida real @l.FechaSalidaReal.ToString("dd/MM/yyyy") en vez de @l.FechaSalidaReservada.ToString("dd/MM/yyyy")).
+                                    Se cobra solo lo usado y los descuentos anteriores se recalculan en la misma proporción.
+                                </div>
+                            }
+                            <table class="table table-sm tabla-liquidacion mb-2">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th class="text-num">Reservado (@l.NochesReservadas n.)</th>
+                                        @if (l.Anticipada) { <th class="text-num">Recalculado (@l.NochesUsadas n.)</th> }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Precio de las noches</td>
+                                        <td class="text-num">S/ @l.ImporteSinDescuentos.ToString("N2")</td>
+                                        @if (l.Anticipada) { <td class="text-num">S/ @l.ImporteSinDescuentosRecalculado.ToString("N2")</td> }
+                                    </tr>
+                                    @if (l.Descuentos > 0)
+                                    {
+                                        <tr>
+                                            <td>Descuentos (promoción e incidencias)</td>
+                                            <td class="text-num text-success">− S/ @l.Descuentos.ToString("N2")</td>
+                                            @if (l.Anticipada) { <td class="text-num text-success">− S/ @l.DescuentosRecalculados.ToString("N2")</td> }
+                                        </tr>
+                                    }
+                                    <tr class="fila-total">
+                                        <td>Importe de la estadía</td>
+                                        <td class="text-num">S/ @l.ImporteVigente.ToString("N2")</td>
+                                        @if (l.Anticipada) { <td class="text-num">S/ @l.ImporteRecalculado.ToString("N2")</td> }
+                                    </tr>
+                                    <tr>
+                                        <td>Pagado por el cliente</td>
+                                        <td class="text-num" colspan="@(l.Anticipada ? 2 : 1)">S/ @l.Pagado.ToString("N2")</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            @if (l.Devolver > 0)
+                            {
+                                <div class="saldo saldo-devolver">Devolver al cliente: <strong>S/ @l.Devolver.ToString("N2")</strong> @reserva.DevolucionTexto</div>
+                            }
+                            else if (l.PorCobrar > 0)
+                            {
+                                <div class="saldo saldo-cobrar">Falta cobrar: <strong>S/ @l.PorCobrar.ToString("N2")</strong></div>
+                            }
+                            else
+                            {
+                                <div class="saldo">Sin saldo pendiente: la estadía está pagada.</div>
+                            }
+                        </div>
+                    }
+                    <div class="d-flex gap-2 mt-3">
+                        <button class="btn btn-primary btn-lg" @onclick="ConfirmarSalida" disabled="@cargando">
+                            @(liquidacion?.Anticipada == true ? "Confirmar salida anticipada" : "Confirmar salida")
+                        </button>
+                    </div>
+                }
+                else if (reserva.Estado == EstadoReserva.CERRADA && salidaRegistrada)
+                {
+                    <div class="alerta alerta-ok mt-3 mb-0">
+                        Salida registrada. Reserva <strong>CERRADA</strong> · habitación @reserva.Habitacion en <strong>LIMPIEZA</strong>.
+                        @if (liquidacionFinal is { Devolver: > 0 } lf)
+                        {
+                            <span><br /><strong>Devolver al cliente S/ @lf.Devolver.ToString("N2")</strong> @reserva.DevolucionTexto (quedó anotado en las observaciones).</span>
+                        }
+                        else if (liquidacionFinal is { PorCobrar: > 0 } lc)
+                        {
+                            <span><br /><strong>Falta cobrar S/ @lc.PorCobrar.ToString("N2")</strong> (quedó anotado en las observaciones).</span>
+                        }
+                        <br />Quedará disponible al terminar el tiempo de preparación (ver <a href="recepcion/habitaciones">Habitaciones</a>).
+                    </div>
+                }
+                else
+                {
+                    <div class="alerta alerta-error mt-3 mb-0">
+                        No se puede registrar la salida: la reserva está @reserva.Estado.ToString().Replace('_', ' ') (debe estar ACTIVA).
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="panel"><p class="vacio mb-0">Selecciona un huésped de la lista o escanea su QR.</p></div>
+        }
+    </div>
+</div>
+
+@code {
+    private LectorQr? lector;
+    private List<ReservaResumen>? salidas;
+    private ReservaResumen? reserva;
+    private LiquidacionSalida? liquidacion;
+    private LiquidacionSalida? liquidacionFinal;
+    private bool salidaRegistrada;
+    private bool cargando;
+    private string? error;
+
+    protected override Task OnInitializedAsync() => Cargar();
+
+    private async Task Cargar()
+    {
+        try
+        {
+            salidas = await Api.GetAsync<List<ReservaResumen>>("api/recepcion/salidas") ?? new();
+        }
+        catch (ApiException ex)
+        {
+            salidas ??= new();
+            error = ex.Message;
+        }
+    }
+
+    private async Task Elegir(ReservaResumen r)
+    {
+        reserva = r;
+        salidaRegistrada = false;
+        liquidacionFinal = null;
+        error = null;
+        await CargarLiquidacion();
+    }
+
+    /// <summary>Quita la reserva elegida para buscar o escanear otra.</summary>
+    private void Deseleccionar()
+    {
+        reserva = null;
+        liquidacion = null;
+        liquidacionFinal = null;
+        salidaRegistrada = false;
+        error = null;
+        lector?.Limpiar();
+    }
+
+    /// <summary>Calcula noches usadas, importe recalculado y saldo antes de confirmar la salida.</summary>
+    private async Task CargarLiquidacion()
+    {
+        liquidacion = null;
+        if (reserva is null || reserva.Estado != EstadoReserva.ACTIVA) return;
+        try
+        {
+            liquidacion = await Api.GetAsync<LiquidacionSalida>($"api/recepcion/salidas/{Uri.EscapeDataString(reserva.CodigoReserva)}/liquidacion");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task BuscarPorCodigo(string codigo)
+    {
+        cargando = true;
+        error = null;
+        reserva = null;
+        salidaRegistrada = false;
+        try
+        {
+            reserva = await Api.GetAsync<ReservaResumen>($"api/recepcion/reservas/{Uri.EscapeDataString(codigo)}");
+            await CargarLiquidacion();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task ConfirmarSalida()
+    {
+        if (reserva is null) return;
+        cargando = true;
+        error = null;
+        try
+        {
+            liquidacionFinal = liquidacion;
+            reserva = await Api.PostJsonAsync<ReservaResumen>("api/recepcion/check-out",
+                new CheckOutRequest { CodigoReserva = reserva.CodigoReserva });
+            salidaRegistrada = true;
+            liquidacion = null;
+            lector?.Limpiar();
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

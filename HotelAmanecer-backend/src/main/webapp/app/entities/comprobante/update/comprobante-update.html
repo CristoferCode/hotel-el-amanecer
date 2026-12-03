@@ -1,0 +1,197 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-comprobante-heading"
+        data-cy="ComprobanteCreateUpdateHeading"
+        jhiTranslate="elHotelAmanecerApp.comprobante.home.createOrEditLabel"
+      >
+        Crear o editar Comprobante
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let codigoComprobanteRef = editForm.get('codigoComprobante')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_codigoComprobante" jhiTranslate="elHotelAmanecerApp.comprobante.codigoComprobante"
+            >Codigo Comprobante</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="codigoComprobante"
+            id="field_codigoComprobante"
+            data-cy="codigoComprobante"
+            formControlName="codigoComprobante"
+          />
+          @if (codigoComprobanteRef.invalid && (codigoComprobanteRef.dirty || codigoComprobanteRef.touched)) {
+            <div>
+              @if (codigoComprobanteRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let contenidoQrRef = editForm.get('contenidoQr')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_contenidoQr" jhiTranslate="elHotelAmanecerApp.comprobante.contenidoQr">Contenido Qr</label>
+          <input
+            type="text"
+            class="form-control"
+            name="contenidoQr"
+            id="field_contenidoQr"
+            data-cy="contenidoQr"
+            formControlName="contenidoQr"
+          />
+          @if (contenidoQrRef.invalid && (contenidoQrRef.dirty || contenidoQrRef.touched)) {
+            <div>
+              @if (contenidoQrRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_pdfUrl" jhiTranslate="elHotelAmanecerApp.comprobante.pdfUrl">Pdf Url</label>
+          <input type="text" class="form-control" name="pdfUrl" id="field_pdfUrl" data-cy="pdfUrl" formControlName="pdfUrl" />
+        </div>
+
+        @let fechaEmisionRef = editForm.get('fechaEmision')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaEmision" jhiTranslate="elHotelAmanecerApp.comprobante.fechaEmision"
+            >Fecha Emision</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaEmision"
+              data-cy="fechaEmision"
+              type="datetime-local"
+              class="form-control"
+              name="fechaEmision"
+              formControlName="fechaEmision"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+          @if (fechaEmisionRef.invalid && (fechaEmisionRef.dirty || fechaEmisionRef.touched)) {
+            <div>
+              @if (fechaEmisionRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+              <small
+                class="form-text text-danger"
+                [hidden]="!fechaEmisionRef.errors?.datetimelocal"
+                jhiTranslate="entity.validation.datetimelocal"
+                >Este campo debe ser una fecha y hora.</small
+              >
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioCreacion" jhiTranslate="elHotelAmanecerApp.comprobante.usuarioCreacion"
+            >Usuario Creacion</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="usuarioCreacion"
+            id="field_usuarioCreacion"
+            data-cy="usuarioCreacion"
+            formControlName="usuarioCreacion"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaCreacion" jhiTranslate="elHotelAmanecerApp.comprobante.fechaCreacion"
+            >Fecha Creacion</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaCreacion"
+              data-cy="fechaCreacion"
+              type="datetime-local"
+              class="form-control"
+              name="fechaCreacion"
+              formControlName="fechaCreacion"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioModificacion" jhiTranslate="elHotelAmanecerApp.comprobante.usuarioModificacion"
+            >Usuario Modificacion</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="usuarioModificacion"
+            id="field_usuarioModificacion"
+            data-cy="usuarioModificacion"
+            formControlName="usuarioModificacion"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaModificacion" jhiTranslate="elHotelAmanecerApp.comprobante.fechaModificacion"
+            >Fecha Modificacion</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaModificacion"
+              data-cy="fechaModificacion"
+              type="datetime-local"
+              class="form-control"
+              name="fechaModificacion"
+              formControlName="fechaModificacion"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_reserva" jhiTranslate="elHotelAmanecerApp.comprobante.reserva">Reserva</label>
+          <select
+            class="form-select"
+            id="field_reserva"
+            data-cy="reserva"
+            name="reserva"
+            formControlName="reserva"
+            [compareWith]="compareReserva"
+          >
+            <option [ngValue]="null"></option>
+            @for (reservaOption of reservasCollection(); track $index) {
+              <option [ngValue]="reservaOption">{{ reservaOption.codigoReserva }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

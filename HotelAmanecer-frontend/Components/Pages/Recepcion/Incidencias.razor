@@ -1,0 +1,265 @@
+@page "/recepcion/incidencias"
+@page "/admin/incidencias"
+@attribute [RequiereRol(Roles.Recepcionista, Roles.Admin)]
+@inject ApiService Api
+@inject AuthenticationStateProvider AuthState
+
+@*
+    Incidencias (matriz de permisos):
+    - Reportar incidencias: Administrador y Recepcionista (con la habitación afectada, si corresponde).
+    - Atender y cerrar incidencias: solo Administrador (PENDIENTE → EN PROCESO → RESUELTO / RECHAZADO).
+    Endpoints: POST/GET /api/recepcion/incidencias · GET/PUT /api/admin/hotel/incidencias/{id}/estado
+*@
+
+<PageTitle>Incidencias · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Incidencias</h1>
+        <p>@(esAdmin ? "Revisa, atiende y cierra las incidencias reportadas." : "Reporta problemas de habitaciones, reservas o del sistema y revisa su avance.")</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+@if (!string.IsNullOrEmpty(exito))
+{
+    <div class="alerta alerta-ok">@exito</div>
+}
+
+<div class="recepcion-grid">
+    <div class="panel">
+        <h2 class="h6 text-uppercase text-muted mb-3">Reportar incidencia</h2>
+        <EditForm Model="nueva" OnValidSubmit="Reportar" FormName="incidencia">
+            <DataAnnotationsValidator />
+            <div class="mb-3">
+                <label class="form-label small">Tipo</label>
+                <InputSelect class="form-select" @bind-Value="nueva.TipoIncidencia">
+                    @foreach (var t in Enum.GetValues<TipoIncidencia>())
+                    {
+                        <option value="@t">@NombreTipo(t)</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small">Habitación @(nueva.TipoIncidencia == TipoIncidencia.TECNICA ? "" : "(opcional)")</label>
+                <select class="form-select" value="@(nueva.HabitacionId?.ToString() ?? "")" @onchange="ElegirHabitacion">
+                    <option value="">— No es de una habitación —</option>
+                    @foreach (var h in habitaciones)
+                    {
+                        <option value="@h.Id">@h.Numero · @h.TipoHabitacion · @h.Estado.ToString().ToLowerInvariant()@(string.IsNullOrEmpty(h.Huesped) ? "" : $" · {h.Huesped}")</option>
+                    }
+                </select>
+                @if (HabitacionElegida is { Huesped: not null } ocupada)
+                {
+                    <div class="small text-muted mt-1">Huésped: <strong>@ocupada.Huesped</strong>@(ocupada.CodigoReserva is null ? "" : $" · Reserva {ocupada.CodigoReserva}")</div>
+                }
+                @if (nueva.TipoIncidencia == TipoIncidencia.TECNICA && nueva.HabitacionId is null)
+                {
+                    <div class="aviso-campo">Selecciona la habitación afectada si la falla es de una habitación.</div>
+                }
+            </div>
+            <div class="mb-2">
+                <label class="form-label small">Descripción</label>
+                <InputTextArea class="form-control" rows="5" @bind-Value="nueva.Mensaje"
+                               placeholder="Ej. El aire acondicionado no enfría." maxlength="230" />
+                <ValidationMessage For="() => nueva.Mensaje" />
+                <div class="small text-muted text-end">@nueva.Mensaje.Length / 230</div>
+            </div>
+            <button class="btn btn-primary w-100" type="submit" disabled="@procesando">@(procesando ? "Enviando..." : "Reportar incidencia")</button>
+        </EditForm>
+    </div>
+
+    <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <h2 class="h6 text-uppercase text-muted mb-0">Incidencias reportadas</h2>
+            <div class="d-flex gap-2">
+                <select class="form-select form-select-sm" @bind="filtro" style="width:auto">
+                    <option value="">Todas</option>
+                    <option value="ABIERTAS">Abiertas</option>
+                    @foreach (var e in Enum.GetValues<EstadoRevision>())
+                    {
+                        <option value="@e">@e.ToString().Replace('_', ' ')</option>
+                    }
+                </select>
+                <select class="form-select form-select-sm" @bind="orden" style="width:auto" title="Ordenar">
+                    <option value="fecha">Más recientes</option>
+                    <option value="cliente">Por cliente</option>
+                </select>
+                <button class="btn btn-sm btn-outline-primary" @onclick="Cargar">↻</button>
+            </div>
+        </div>
+
+        @if (incidencias is null)
+        {
+            <p class="vacio">Cargando incidencias...</p>
+        }
+        else if (!Filtradas.Any())
+        {
+            <p class="vacio">No hay incidencias.</p>
+        }
+        else
+        {
+            <div class="lista-incidencias">
+                @foreach (var i in Filtradas)
+                {
+                    var cerrada = i.EstadoRevision is EstadoRevision.RESUELTO or EstadoRevision.RECHAZADO;
+                    <div class="incidencia incidencia-@i.EstadoRevision">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <span class="badge text-bg-light">#@i.Id · @NombreTipo(i.TipoIncidencia)</span>
+                                <span class="estado estado-inc-@i.EstadoRevision">@i.EstadoRevision.ToString().Replace('_', ' ')</span>
+                            </div>
+                            <span class="small text-muted">@i.FechaCreacion?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                        <p class="mb-1 mt-2">@i.Mensaje</p>
+                        @if (i.Cliente is not null || i.CodigoReserva is not null)
+                        {
+                            <p class="small mb-1">
+                                Cliente: <strong>@(i.Cliente ?? "—")</strong>
+                                @if (i.CodigoReserva is not null) { <span> · Reserva @i.CodigoReserva</span> }
+                                @if (i.Habitacion is not null) { <span> · Hab. @i.Habitacion</span> }
+                            </p>
+                        }
+                        <p class="small text-muted mb-0">
+                            Reportó: @(i.ReportadoPor ?? "—")
+                            @if (i.AtendidoPor is not null)
+                            {
+                                <span> · Atendió: @i.AtendidoPor (@i.FechaModificacion?.ToLocalTime().ToString("dd/MM HH:mm"))</span>
+                            }
+                        </p>
+                        @if (esAdmin && !cerrada)
+                        {
+                            <div class="d-flex gap-2 mt-2 flex-wrap">
+                                @if (i.EstadoRevision == EstadoRevision.PENDIENTE)
+                                {
+                                    <button class="btn btn-sm btn-outline-primary" @onclick="() => CambiarEstado(i, EstadoRevision.EN_PROCESO)" disabled="@procesando">Atender</button>
+                                }
+                                <button class="btn btn-sm btn-success" @onclick="() => CambiarEstado(i, EstadoRevision.RESUELTO)" disabled="@procesando">Resuelta · cerrar</button>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => CambiarEstado(i, EstadoRevision.RECHAZADO)" disabled="@procesando">Rechazar</button>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private bool esAdmin;
+    private List<IncidenciaResumen>? incidencias;
+    private IncidenciaRequest nueva = new();
+    private List<HabitacionEstado> habitaciones = new();
+    private string filtro = "ABIERTAS";
+
+    private HabitacionEstado? HabitacionElegida => habitaciones.FirstOrDefault(h => h.Id == nueva.HabitacionId);
+    private bool procesando;
+    private string? error;
+    private string? exito;
+
+    private string orden = "fecha";
+
+    private IEnumerable<IncidenciaResumen> Filtradas
+    {
+        get
+        {
+            var lista = (incidencias ?? new()).Where(i => filtro switch
+            {
+                "" => true,
+                "ABIERTAS" => i.EstadoRevision is EstadoRevision.PENDIENTE or EstadoRevision.EN_PROCESO,
+                _ => i.EstadoRevision.ToString() == filtro
+            });
+            // Por cliente: agrupadas alfabéticamente; las que no tienen cliente van al final.
+            return orden == "cliente"
+                ? lista.OrderBy(i => i.Cliente is null).ThenBy(i => i.Cliente).ThenByDescending(i => i.FechaCreacion)
+                : lista;
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var estado = await AuthState.GetAuthenticationStateAsync();
+        esAdmin = estado.User.IsInRole(Roles.Admin);
+        await Cargar();
+        try
+        {
+            habitaciones = (await Api.GetAsync<List<HabitacionEstado>>("api/recepcion/habitaciones") ?? new())
+                .OrderBy(h => h.Numero).ToList();
+        }
+        catch (ApiException)
+        {
+            habitaciones = new();
+        }
+    }
+
+    private async Task Cargar()
+    {
+        try
+        {
+            incidencias = await Api.GetAsync<List<IncidenciaResumen>>(esAdmin ? "api/admin/hotel/incidencias" : "api/recepcion/incidencias") ?? new();
+        }
+        catch (ApiException ex)
+        {
+            incidencias ??= new();
+            error = ex.Message;
+        }
+    }
+
+    private void ElegirHabitacion(ChangeEventArgs e) =>
+        nueva.HabitacionId = long.TryParse(e.Value?.ToString(), out var id) ? id : null;
+
+    private async Task Reportar()
+    {
+        procesando = true;
+        error = null;
+        exito = null;
+        try
+        {
+            var creada = await Api.PostJsonAsync<IncidenciaResumen>("api/recepcion/incidencias", nueva);
+            exito = $"Incidencia #{creada?.Id} reportada. El administrador la revisará.";
+            nueva = new IncidenciaRequest();
+            filtro = "ABIERTAS";
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private async Task CambiarEstado(IncidenciaResumen i, EstadoRevision estado)
+    {
+        procesando = true;
+        error = null;
+        exito = null;
+        try
+        {
+            await Api.PutJsonAsync<IncidenciaResumen>($"api/admin/hotel/incidencias/{i.Id}/estado", new { estadoRevision = estado.ToString() });
+            exito = $"La incidencia #{i.Id} quedó {estado.ToString().Replace('_', ' ')}.";
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private static string NombreTipo(TipoIncidencia t) => t switch
+    {
+        TipoIncidencia.TECNICA => "Técnica / habitación",
+        TipoIncidencia.RESERVA => "Reserva",
+        TipoIncidencia.SISTEMA => "Sistema",
+        _ => "Otro"
+    };
+}

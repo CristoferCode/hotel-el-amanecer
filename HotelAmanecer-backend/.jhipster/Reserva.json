@@ -1,0 +1,175 @@
+{
+  "annotations": {
+    "changelogDate": "20261124052423"
+  },
+  "applications": [
+    "*"
+  ],
+  "fields": [
+    {
+      "documentation": "Formato sugerido: RES-20261120-0001",
+      "fieldName": "codigoReserva",
+      "fieldType": "String",
+      "fieldValidateRules": [
+        "required",
+        "unique"
+      ]
+    },
+    {
+      "fieldName": "fechaEntrada",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": [
+        "required"
+      ]
+    },
+    {
+      "fieldName": "horaEntrada",
+      "fieldType": "String",
+      "fieldValidateRules": [
+        "required"
+      ]
+    },
+    {
+      "fieldName": "fechaSalida",
+      "fieldType": "LocalDate",
+      "fieldValidateRules": [
+        "required"
+      ]
+    },
+    {
+      "fieldName": "horaSalida",
+      "fieldType": "String",
+      "fieldValidateRules": [
+        "required"
+      ]
+    },
+    {
+      "fieldName": "cantidadHuespedes",
+      "fieldType": "Integer",
+      "fieldValidateRules": [
+        "required",
+        "min"
+      ],
+      "fieldValidateRulesMin": "1"
+    },
+    {
+      "fieldName": "cantidadNoches",
+      "fieldType": "Integer",
+      "fieldValidateRules": [
+        "required",
+        "min"
+      ],
+      "fieldValidateRulesMin": "1"
+    },
+    {
+      "fieldName": "descuentoAplicado",
+      "fieldType": "BigDecimal",
+      "fieldValidateRules": [
+        "min"
+      ],
+      "fieldValidateRulesMin": "0"
+    },
+    {
+      "fieldName": "importeTotal",
+      "fieldType": "BigDecimal",
+      "fieldValidateRules": [
+        "required",
+        "min"
+      ],
+      "fieldValidateRulesMin": "0"
+    },
+    {
+      "fieldName": "estado",
+      "fieldType": "EstadoReserva",
+      "fieldTypeDocumentation": "PENDIENTE_PAGO -> se guardó la reserva, falta pagar\\nCONFIRMADA     -> pago exitoso\\nACTIVA         -> check-in registrado por recepción\\nCERRADA        -> check-out registrado por recepción\\nCANCELADA      -> reserva anulada",
+      "fieldValidateRules": [
+        "required"
+      ],
+      "fieldValues": "PENDIENTE_PAGO,CONFIRMADA,ACTIVA,CERRADA,CANCELADA"
+    },
+    {
+      "fieldName": "fechaHoraCheckIn",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "fechaHoraCheckOut",
+      "fieldType": "Instant"
+    },
+    {
+      "documentation": "Controlan que los recordatorios no se envíen dos veces",
+      "fieldName": "recordatorio2DiasEnviado",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "recordatorio1DiaEnviado",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "usuarioCreacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaCreacion",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioModificacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaModificacion",
+      "fieldType": "Instant"
+    },
+    {
+      "documentation": "Historial de cambios del hotel: cambio de habitación, descuento por incidencia",
+      "fieldName": "observacion",
+      "fieldType": "String",
+      "fieldValidateRules": [
+        "maxlength"
+      ],
+      "fieldValidateRulesMaxlength": "500"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Reserva",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "pago",
+      "otherEntityRelationshipName": "reserva",
+      "relationshipName": "pago",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityField": "correo",
+      "otherEntityName": "usuario",
+      "relationshipName": "usuario",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "numero",
+      "otherEntityName": "habitacion",
+      "relationshipName": "habitacion",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "codigoPromocion",
+      "otherEntityName": "promocion",
+      "relationshipName": "promocion",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "comprobante",
+      "otherEntityRelationshipName": "reserva",
+      "relationshipName": "comprobante",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

@@ -1,0 +1,39 @@
+@inject ApiService Api
+@* Reporte del día para el recepcionista (matriz: "Ver reportes → Del día"). *@
+
+@if (error is not null)
+{
+    <div class="alerta alerta-error">@error</div>
+}
+else if (dia is null)
+{
+    <p class="vacio">Cargando el resumen del día...</p>
+}
+else
+{
+    <div class="stats">
+        <a class="stat" href="recepcion/llegada"><span>Llegadas pendientes</span><strong>@dia.LlegadasPendientes</strong><small>@dia.LlegadasRealizadas ingresaron hoy</small></a>
+        <a class="stat" href="recepcion/salida"><span>Salidas pendientes</span><strong>@dia.SalidasPendientes</strong><small>@dia.SalidasRealizadas salieron hoy</small></a>
+        <a class="stat" href="recepcion/reservas"><span>Reservas nuevas hoy</span><strong>@dia.ReservasNuevas</strong></a>
+        <a class="stat" href="recepcion/habitaciones"><span>Disponibles</span><strong>@dia.HabitacionesDisponibles</strong><small>@dia.HabitacionesOcupadas ocupadas · @dia.HabitacionesLimpieza en limpieza</small></a>
+        <a class="stat" href="recepcion/incidencias"><span>Incidencias abiertas</span><strong>@dia.IncidenciasAbiertas</strong></a>
+    </div>
+    <p class="small text-muted mt-2 mb-0">Resumen del @dia.Fecha.ToString("dddd dd/MM/yyyy", new System.Globalization.CultureInfo("es-PE")).</p>
+}
+
+@code {
+    private ResumenDia? dia;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            dia = await Api.GetAsync<ResumenDia>("api/recepcion/resumen-dia");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

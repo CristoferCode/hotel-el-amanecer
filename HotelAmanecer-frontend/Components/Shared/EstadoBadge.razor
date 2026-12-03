@@ -1,0 +1,9 @@
+@* Etiqueta de color para estados de reserva y de habitación. *@
+<span class="estado estado-@Estado">@Texto</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Estado { get; set; } = string.Empty;
+
+    private string Texto => Estado.Replace('_', ' ');
+}

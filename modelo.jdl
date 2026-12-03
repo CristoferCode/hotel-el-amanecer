@@ -1,0 +1,275 @@
+/*
+ * ============================================================
+ *  HOTEL AMANECER - Modelo de datos (JHipster JDL)
+ *  Versión corregida según el caso de uso (Cliente,
+ *  Recepcionista, Administrador).
+ *
+ *  Notas:
+ *  - El puerto 9999 NO se define aquí: se mantiene en
+ *    src/main/resources/config/application-dev.yml
+ *    (server.port: 9999).
+ *  - El login usa el User propio de JHipster (/api/authenticate).
+ *    El correo del cliente se guarda en el campo "login".
+ *  - Los roles se manejan como authorities de JHipster:
+ *    ROLE_CLIENTE, ROLE_RECEPCIONISTA, ROLE_ADMIN.
+ *    (Por eso ya no existe la entidad Rol.)
+ *  - Las contraseñas las cifra JHipster en jhi_user, por eso
+ *    se quitaron los campos "contrasena" de las entidades.
+ * ============================================================
+ */
+
+// ---------------------------------------------------------------
+// ENUMERACIONES
+// ---------------------------------------------------------------
+
+/** Estado de la verificación del correo durante el registro */
+enum EstadoVerificacion {
+    PENDIENTE, VERIFICADO, EXPIRADO
+}
+
+/** Estado de revisión de un reporte de incidencia */
+enum EstadoRevision {
+    PENDIENTE, EN_PROCESO, RESUELTO, RECHAZADO
+}
+
+enum EstadoUsuario {
+    ACTIVO, INACTIVO, BLOQUEADO
+}
+
+enum TipoDocumento {
+    DNI, PASAPORTE, CARNET_EXTRANJERIA
+}
+
+enum TipoIncidencia {
+    TECNICA, RESERVA, SISTEMA, OTRO
+}
+
+/** RESERVADA se eliminó: la disponibilidad se calcula por fechas de reserva */
+enum EstadoHabitacion {
+    DISPONIBLE, OCUPADA, LIMPIEZA, MANTENIMIENTO
+}
+
+/**
+ * PENDIENTE_PAGO -> se guardó la reserva, falta pagar
+ * CONFIRMADA     -> pago exitoso
+ * ACTIVA         -> check-in registrado por recepción
+ * CERRADA        -> check-out registrado por recepción
+ * CANCELADA      -> reserva anulada
+ */
+enum EstadoReserva {
+    PENDIENTE_PAGO, CONFIRMADA, ACTIVA, CERRADA, CANCELADA
+}
+
+enum CategoriaPromocion {
+    GENERAL_CUPON, TEMPORADA, ESTANCIA_PROLONGADA, GRUPO_HUESPEDES
+}
+
+enum TipoDescuento {
+    PORCENTAJE, MONTO_FIJO
+}
+
+enum MetodoPago {
+    TARJETA, YAPE, PLIN, TRANSFERENCIA
+}
+
+enum EstadoPago {
+    PENDIENTE, EXITOSO, FALLIDO
+}
+
+// ---------------------------------------------------------------
+// ENTIDADES - REGISTRO Y USUARIOS
+// ---------------------------------------------------------------
+
+/** Código de verificación enviado al correo durante el registro */
+entity CorreoValidacion {
+    correo String required unique,
+    codigoVerificacion String required minlength(6) maxlength(6),
+    fechaExpiracion Instant required,
+    intentos Integer min(0),
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+/** Registro pendiente de verificación (antes de activar la cuenta) */
+entity UsuarioTemporal {
+    nombres String required,
+    apellidos String required,
+    correo String required unique,
+    estadoVerificacion EstadoVerificacion required,
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+/** Perfil del usuario (cliente, recepcionista o administrador) */
+entity Usuario {
+    nombres String required,
+    apellidos String required,
+    correo String required unique,
+    estado EstadoUsuario required,
+    intentosFallidos Integer required min(0),
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+entity DocumentoPersona {
+    tipoDocumento TipoDocumento required,
+    numeroDocumento String required unique,
+    fechaVencimiento LocalDate,
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+entity TelefonoPersona {
+    codigoPais String required,
+    numeroTelefono String required unique,
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+entity ReporteIncidencia {
+    tipoIncidencia TipoIncidencia required,
+    mensaje String required,
+    estadoRevision EstadoRevision required,
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+// ---------------------------------------------------------------
+// ENTIDADES - HOTEL
+// ---------------------------------------------------------------
+
+entity Habitacion {
+    tipoHabitacion String required,
+    numero String required unique,
+    capacidad Integer required min(1) max(10),
+    precioPorNoche BigDecimal required min(0),
+    estado EstadoHabitacion required,
+    /** Hora en que termina la limpieza; luego pasa a DISPONIBLE */
+    fechaFinLimpieza Instant,
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+entity Promocion {
+    codigoPromocion String required unique,
+    descripcion String required,
+    categoria CategoriaPromocion required,
+    tipoDescuento TipoDescuento required,
+    valorDescuento BigDecimal required min(0),
+    minNoches Integer min(1),
+    minHuespedes Integer min(1),
+    fechaInicio LocalDate required,
+    fechaFin LocalDate required,
+    activo Boolean required,
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+entity Reserva {
+    /** Formato sugerido: RES-20261120-0001 */
+    codigoReserva String required unique,
+    fechaEntrada LocalDate required,
+    horaEntrada String required,
+    fechaSalida LocalDate required,
+    horaSalida String required,
+    cantidadHuespedes Integer required min(1),
+    cantidadNoches Integer required min(1),
+    descuentoAplicado BigDecimal min(0),
+    importeTotal BigDecimal required min(0),
+    estado EstadoReserva required,
+    fechaHoraCheckIn Instant,
+    fechaHoraCheckOut Instant,
+    /** Controlan que los recordatorios no se envíen dos veces */
+    recordatorio2DiasEnviado Boolean,
+    recordatorio1DiaEnviado Boolean,
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant,
+    /** Historial de cambios del hotel: cambio de habitación, descuento por incidencia */
+    observacion String maxlength(500)
+}
+
+entity Pago {
+    codigoPago String required unique,
+    monto BigDecimal required min(0),
+    metodoPago MetodoPago required,
+    estadoPago EstadoPago required,
+    /** N° de operación de Yape / Plin / transferencia / voucher de tarjeta */
+    numeroOperacion String,
+    fechaPago Instant required,
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+/** Comprobante PDF + QR (el QR contiene el código de reserva) */
+entity Comprobante {
+    codigoComprobante String required unique,
+    contenidoQr String required,
+    pdfUrl String,
+    fechaEmision Instant required,
+    usuarioCreacion String,
+    fechaCreacion Instant,
+    usuarioModificacion String,
+    fechaModificacion Instant
+}
+
+// ---------------------------------------------------------------
+// RELACIONES
+// ---------------------------------------------------------------
+
+relationship ManyToOne {
+    ReporteIncidencia{reserva(codigoReserva)} to Reserva,
+    Reserva{usuario(correo)} to Usuario,
+    Reserva{habitacion(numero)} to Habitacion,
+    Reserva{promocion(codigoPromocion)} to Promocion
+}
+
+relationship OneToOne {
+    // Enlace con el usuario de login de JHipster (jhi_user)
+    Usuario{user(login)} to User with builtInEntity,
+    UsuarioTemporal{usuario(correo)} to Usuario,
+    UsuarioTemporal{correoValidacion(correo)} to CorreoValidacion,
+    Comprobante{reserva(codigoReserva)} to Reserva{comprobante}
+}
+
+relationship OneToMany {
+    UsuarioTemporal{documentoPersona} to DocumentoPersona{usuarioTemporal},
+    Usuario{documentoPersona} to DocumentoPersona{usuario(correo)},
+    UsuarioTemporal{telefonoPersona} to TelefonoPersona{usuarioTemporal},
+    Usuario{telefonoPersona} to TelefonoPersona{usuario(correo)},
+    UsuarioTemporal{reporteIncidencia} to ReporteIncidencia{usuarioTemporal},
+    Usuario{reporteIncidencia} to ReporteIncidencia{usuario(correo)},
+    Reserva{pago} to Pago{reserva(codigoReserva) required}
+}
+
+// ---------------------------------------------------------------
+// OPCIONES DE GENERACIÓN
+// ---------------------------------------------------------------
+
+// Paginación para los listados del administrador
+paginate Reserva, Pago, Usuario, Habitacion, Promocion, ReporteIncidencia with pagination
+
+// Capa de servicio (aquí va la lógica: disponibilidad, check-in, check-out)
+service all with serviceImpl
+
+// Filtros: /api/reservas?estado.equals=ACTIVA&codigoReserva.contains=RES
+filter Reserva, Pago, Usuario, Habitacion, Promocion

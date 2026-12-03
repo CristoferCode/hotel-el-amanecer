@@ -1,0 +1,37 @@
+{
+  "elHotelAmanecerApp": {
+    "promocion": {
+      "home": {
+        "title": "Promocions",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Promocion",
+        "createOrEditLabel": "Crear o editar Promocion",
+        "notFound": "Ningún Promocions encontrado"
+      },
+      "created": "Un nuevo Promocion ha sido creado con el identificador {{ param }}",
+      "updated": "Un Promocion ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Promocion ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Promocion {{ id }}?"
+      },
+      "detail": {
+        "title": "Promocion"
+      },
+      "id": "ID",
+      "codigoPromocion": "Codigo Promocion",
+      "descripcion": "Descripcion",
+      "categoria": "Categoria",
+      "tipoDescuento": "Tipo Descuento",
+      "valorDescuento": "Valor Descuento",
+      "minNoches": "Min Noches",
+      "minHuespedes": "Min Huespedes",
+      "fechaInicio": "Fecha Inicio",
+      "fechaFin": "Fecha Fin",
+      "activo": "Activo",
+      "usuarioCreacion": "Usuario Creacion",
+      "fechaCreacion": "Fecha Creacion",
+      "usuarioModificacion": "Usuario Modificacion",
+      "fechaModificacion": "Fecha Modificacion"
+    }
+  }
+}

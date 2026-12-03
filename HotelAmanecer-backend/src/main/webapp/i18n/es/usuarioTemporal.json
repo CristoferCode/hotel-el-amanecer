@@ -1,0 +1,36 @@
+{
+  "elHotelAmanecerApp": {
+    "usuarioTemporal": {
+      "home": {
+        "title": "Usuario Temporals",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Usuario Temporal",
+        "createOrEditLabel": "Crear o editar Usuario Temporal",
+        "notFound": "Ningún Usuario Temporals encontrado"
+      },
+      "created": "Un nuevo Usuario Temporal ha sido creado con el identificador {{ param }}",
+      "updated": "Un Usuario Temporal ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Usuario Temporal ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Usuario Temporal {{ id }}?"
+      },
+      "detail": {
+        "title": "Usuario Temporal"
+      },
+      "id": "ID",
+      "nombres": "Nombres",
+      "apellidos": "Apellidos",
+      "correo": "Correo",
+      "estadoVerificacion": "Estado Verificacion",
+      "usuarioCreacion": "Usuario Creacion",
+      "fechaCreacion": "Fecha Creacion",
+      "usuarioModificacion": "Usuario Modificacion",
+      "fechaModificacion": "Fecha Modificacion",
+      "usuario": "Usuario",
+      "correoValidacion": "Correo Validacion",
+      "documentoPersona": "Documento Persona",
+      "telefonoPersona": "Telefono Persona",
+      "reporteIncidencia": "Reporte Incidencia"
+    }
+  }
+}

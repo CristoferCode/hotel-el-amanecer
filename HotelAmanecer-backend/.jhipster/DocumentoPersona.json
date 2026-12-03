@@ -1,0 +1,59 @@
+{
+  "annotations": {
+    "changelogDate": "20261124052418"
+  },
+  "applications": ["*"],
+  "fields": [
+    {
+      "fieldName": "tipoDocumento",
+      "fieldType": "TipoDocumento",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "DNI,PASAPORTE,CARNET_EXTRANJERIA"
+    },
+    {
+      "fieldName": "numeroDocumento",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "fechaVencimiento",
+      "fieldType": "LocalDate"
+    },
+    {
+      "fieldName": "usuarioCreacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaCreacion",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioModificacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaModificacion",
+      "fieldType": "Instant"
+    }
+  ],
+  "name": "DocumentoPersona",
+  "relationships": [
+    {
+      "otherEntityName": "usuarioTemporal",
+      "otherEntityRelationshipName": "documentoPersona",
+      "relationshipName": "usuarioTemporal",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "correo",
+      "otherEntityName": "usuario",
+      "otherEntityRelationshipName": "documentoPersona",
+      "relationshipName": "usuario",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

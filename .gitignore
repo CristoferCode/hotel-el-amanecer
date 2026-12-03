@@ -1,0 +1,17 @@
+# Backend (Java / Maven / Node)
+HotelAmanecer-backend/target/
+HotelAmanecer-backend/node_modules/
+HotelAmanecer-backend/.angular/
+*.log
+
+# Frontend (.NET / Blazor)
+HotelAmanecer-frontend/bin/
+HotelAmanecer-frontend/obj/
+HotelAmanecer-frontend/.vs/
+*.user
+
+# Sistema / IDE
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

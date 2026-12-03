@@ -1,0 +1,185 @@
+<div>
+  <h2 id="page-heading" data-cy="PagoHeading">
+    <span jhiTranslate="elHotelAmanecerApp.pago.home.title">Pagos</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="elHotelAmanecerApp.pago.home.refreshListLabel">Refrescar lista</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-pago"
+        [routerLink]="['/pago/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="elHotelAmanecerApp.pago.home.createLabel">Crear nuevo Pago</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  <jhi-filter [filters]="filters" />
+
+  @if (pagos().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="elHotelAmanecerApp.pago.home.notFound">Ningún Pagos encontrado</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="codigoPago">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.codigoPago">Codigo Pago</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="monto">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.monto">Monto</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="metodoPago">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.metodoPago">Metodo Pago</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="estadoPago">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.estadoPago">Estado Pago</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="numeroOperacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.numeroOperacion">Numero Operacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaPago">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.fechaPago">Fecha Pago</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.usuarioCreacion">Usuario Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.fechaCreacion">Fecha Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.usuarioModificacion">Usuario Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.fechaModificacion">Fecha Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="reserva.codigoReserva">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.pago.reserva">Reserva</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pago of pagos(); track trackId(pago)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/pago', pago.id, 'view']">{{ pago.id }}</a>
+              </td>
+              <td>{{ pago.codigoPago }}</td>
+              <td>{{ pago.monto }}</td>
+              <td [jhiTranslate]="'elHotelAmanecerApp.MetodoPago.' + (pago.metodoPago ?? 'null')">
+                {{
+                  { null: '', TARJETA: 'TARJETA', YAPE: 'YAPE', PLIN: 'PLIN', TRANSFERENCIA: 'TRANSFERENCIA' }[pago.metodoPago ?? 'null']
+                }}
+              </td>
+              <td [jhiTranslate]="'elHotelAmanecerApp.EstadoPago.' + (pago.estadoPago ?? 'null')">
+                {{ { null: '', PENDIENTE: 'PENDIENTE', EXITOSO: 'EXITOSO', FALLIDO: 'FALLIDO' }[pago.estadoPago ?? 'null'] }}
+              </td>
+              <td>{{ pago.numeroOperacion }}</td>
+              <td>{{ pago.fechaPago | formatMediumDatetime }}</td>
+              <td>{{ pago.usuarioCreacion }}</td>
+              <td>{{ pago.fechaCreacion | formatMediumDatetime }}</td>
+              <td>{{ pago.usuarioModificacion }}</td>
+              <td>{{ pago.fechaModificacion | formatMediumDatetime }}</td>
+              <td>
+                @if (pago.reserva) {
+                  <div>
+                    <a [routerLink]="['/reserva', pago.reserva.id, 'view']">{{ pago.reserva.codigoReserva }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/pago', pago.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
+                  </a>
+
+                  <a [routerLink]="['/pago', pago.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
+                  </a>
+
+                  <button type="button" (click)="delete(pago)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (pagos().length > 0) {
+    <div>
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [pageSize]="itemsPerPage()"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        />
+      </div>
+    </div>
+  }
+</div>

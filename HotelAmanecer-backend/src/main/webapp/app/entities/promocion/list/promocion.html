@@ -1,0 +1,206 @@
+<div>
+  <h2 id="page-heading" data-cy="PromocionHeading">
+    <span jhiTranslate="elHotelAmanecerApp.promocion.home.title">Promocions</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="elHotelAmanecerApp.promocion.home.refreshListLabel">Refrescar lista</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-promocion"
+        [routerLink]="['/promocion/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="elHotelAmanecerApp.promocion.home.createLabel">Crear nuevo Promocion</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  <jhi-filter [filters]="filters" />
+
+  @if (promocions().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="elHotelAmanecerApp.promocion.home.notFound">Ningún Promocions encontrado</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="codigoPromocion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.codigoPromocion">Codigo Promocion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="descripcion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.descripcion">Descripcion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="categoria">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.categoria">Categoria</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="tipoDescuento">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.tipoDescuento">Tipo Descuento</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="valorDescuento">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.valorDescuento">Valor Descuento</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="minNoches">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.minNoches">Min Noches</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="minHuespedes">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.minHuespedes">Min Huespedes</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaInicio">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.fechaInicio">Fecha Inicio</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaFin">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.fechaFin">Fecha Fin</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="activo">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.activo">Activo</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.usuarioCreacion">Usuario Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.fechaCreacion">Fecha Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.usuarioModificacion">Usuario Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.promocion.fechaModificacion">Fecha Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (promocion of promocions(); track trackId(promocion)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/promocion', promocion.id, 'view']">{{ promocion.id }}</a>
+              </td>
+              <td>{{ promocion.codigoPromocion }}</td>
+              <td>{{ promocion.descripcion }}</td>
+              <td [jhiTranslate]="'elHotelAmanecerApp.CategoriaPromocion.' + (promocion.categoria ?? 'null')">
+                {{
+                  {
+                    null: '',
+                    GENERAL_CUPON: 'GENERAL_CUPON',
+                    TEMPORADA: 'TEMPORADA',
+                    ESTANCIA_PROLONGADA: 'ESTANCIA_PROLONGADA',
+                    GRUPO_HUESPEDES: 'GRUPO_HUESPEDES',
+                  }[promocion.categoria ?? 'null']
+                }}
+              </td>
+              <td [jhiTranslate]="'elHotelAmanecerApp.TipoDescuento.' + (promocion.tipoDescuento ?? 'null')">
+                {{ { null: '', PORCENTAJE: 'PORCENTAJE', MONTO_FIJO: 'MONTO_FIJO' }[promocion.tipoDescuento ?? 'null'] }}
+              </td>
+              <td>{{ promocion.valorDescuento }}</td>
+              <td>{{ promocion.minNoches }}</td>
+              <td>{{ promocion.minHuespedes }}</td>
+              <td>{{ promocion.fechaInicio | formatMediumDate }}</td>
+              <td>{{ promocion.fechaFin | formatMediumDate }}</td>
+              <td>{{ promocion.activo }}</td>
+              <td>{{ promocion.usuarioCreacion }}</td>
+              <td>{{ promocion.fechaCreacion | formatMediumDatetime }}</td>
+              <td>{{ promocion.usuarioModificacion }}</td>
+              <td>{{ promocion.fechaModificacion | formatMediumDatetime }}</td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a [routerLink]="['/promocion', promocion.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
+                  </a>
+
+                  <a [routerLink]="['/promocion', promocion.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
+                  </a>
+
+                  <button type="button" (click)="delete(promocion)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (promocions().length > 0) {
+    <div>
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [pageSize]="itemsPerPage()"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        />
+      </div>
+    </div>
+  }
+</div>

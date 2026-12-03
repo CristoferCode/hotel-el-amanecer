@@ -1,0 +1,65 @@
+{
+  "annotations": {
+    "changelogDate": "20261124052421"
+  },
+  "applications": ["*"],
+  "fields": [
+    {
+      "fieldName": "tipoHabitacion",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "numero",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "capacidad",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["required", "min", "max"],
+      "fieldValidateRulesMax": "10",
+      "fieldValidateRulesMin": "1"
+    },
+    {
+      "fieldName": "precioPorNoche",
+      "fieldType": "BigDecimal",
+      "fieldValidateRules": ["required", "min"],
+      "fieldValidateRulesMin": "0"
+    },
+    {
+      "fieldName": "estado",
+      "fieldType": "EstadoHabitacion",
+      "fieldTypeDocumentation": "RESERVADA se eliminó: la disponibilidad se calcula por fechas de reserva",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "DISPONIBLE,OCUPADA,LIMPIEZA,MANTENIMIENTO"
+    },
+    {
+      "documentation": "Hora en que termina la limpieza; luego pasa a DISPONIBLE",
+      "fieldName": "fechaFinLimpieza",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioCreacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaCreacion",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioModificacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaModificacion",
+      "fieldType": "Instant"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Habitacion",
+  "pagination": "pagination",
+  "relationships": [],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

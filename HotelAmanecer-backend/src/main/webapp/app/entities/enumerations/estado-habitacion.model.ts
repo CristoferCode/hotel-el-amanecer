@@ -1,0 +1,9 @@
+export enum EstadoHabitacion {
+  DISPONIBLE = 'DISPONIBLE',
+
+  OCUPADA = 'OCUPADA',
+
+  LIMPIEZA = 'LIMPIEZA',
+
+  MANTENIMIENTO = 'MANTENIMIENTO',
+}

@@ -1,0 +1,78 @@
+{
+  "annotations": {
+    "changelogDate": "20261124052420"
+  },
+  "applications": [
+    "*"
+  ],
+  "fields": [
+    {
+      "fieldName": "tipoIncidencia",
+      "fieldType": "TipoIncidencia",
+      "fieldValidateRules": [
+        "required"
+      ],
+      "fieldValues": "TECNICA,RESERVA,SISTEMA,OTRO"
+    },
+    {
+      "fieldName": "mensaje",
+      "fieldType": "String",
+      "fieldValidateRules": [
+        "required"
+      ]
+    },
+    {
+      "fieldName": "estadoRevision",
+      "fieldType": "EstadoRevision",
+      "fieldTypeDocumentation": "Estado de revisión de un reporte de incidencia",
+      "fieldValidateRules": [
+        "required"
+      ],
+      "fieldValues": "PENDIENTE,EN_PROCESO,RESUELTO,RECHAZADO"
+    },
+    {
+      "fieldName": "usuarioCreacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaCreacion",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioModificacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaModificacion",
+      "fieldType": "Instant"
+    }
+  ],
+  "name": "ReporteIncidencia",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityName": "usuarioTemporal",
+      "otherEntityRelationshipName": "reporteIncidencia",
+      "relationshipName": "usuarioTemporal",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "correo",
+      "otherEntityName": "usuario",
+      "otherEntityRelationshipName": "reporteIncidencia",
+      "relationshipName": "usuario",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "codigoReserva",
+      "otherEntityName": "reserva",
+      "relationshipName": "reserva",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

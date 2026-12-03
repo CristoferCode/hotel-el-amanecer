@@ -1,0 +1,57 @@
+{
+  "annotations": {
+    "changelogDate": "20261124052425"
+  },
+  "applications": ["*"],
+  "documentation": "Comprobante PDF + QR (el QR contiene el código de reserva)",
+  "fields": [
+    {
+      "fieldName": "codigoComprobante",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "contenidoQr",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "pdfUrl",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaEmision",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "usuarioCreacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaCreacion",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioModificacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaModificacion",
+      "fieldType": "Instant"
+    }
+  ],
+  "name": "Comprobante",
+  "relationships": [
+    {
+      "otherEntityField": "codigoReserva",
+      "otherEntityName": "reserva",
+      "otherEntityRelationshipName": "comprobante",
+      "relationshipName": "reserva",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

@@ -1,0 +1,64 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (correoValidacion(); as correoValidacionRef) {
+      <div>
+        <h2 data-cy="correoValidacionDetailsHeading">
+          <span jhiTranslate="elHotelAmanecerApp.correoValidacion.detail.title">Correo Validacion</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ correoValidacionRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.correoValidacion.correo">Correo</span></dt>
+          <dd>
+            <span>{{ correoValidacionRef.correo }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.correoValidacion.codigoVerificacion">Codigo Verificacion</span></dt>
+          <dd>
+            <span>{{ correoValidacionRef.codigoVerificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.correoValidacion.fechaExpiracion">Fecha Expiracion</span></dt>
+          <dd>
+            <span>{{ correoValidacionRef.fechaExpiracion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.correoValidacion.intentos">Intentos</span></dt>
+          <dd>
+            <span>{{ correoValidacionRef.intentos }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.correoValidacion.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ correoValidacionRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.correoValidacion.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ correoValidacionRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.correoValidacion.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ correoValidacionRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.correoValidacion.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ correoValidacionRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/correo-validacion', correoValidacionRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

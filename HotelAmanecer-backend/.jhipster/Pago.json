@@ -1,0 +1,73 @@
+{
+  "annotations": {
+    "changelogDate": "20261124052424"
+  },
+  "applications": ["*"],
+  "fields": [
+    {
+      "fieldName": "codigoPago",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "monto",
+      "fieldType": "BigDecimal",
+      "fieldValidateRules": ["required", "min"],
+      "fieldValidateRulesMin": "0"
+    },
+    {
+      "fieldName": "metodoPago",
+      "fieldType": "MetodoPago",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "TARJETA,YAPE,PLIN,TRANSFERENCIA"
+    },
+    {
+      "fieldName": "estadoPago",
+      "fieldType": "EstadoPago",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "PENDIENTE,EXITOSO,FALLIDO"
+    },
+    {
+      "documentation": "N° de operación de Yape / Plin / transferencia / voucher de tarjeta",
+      "fieldName": "numeroOperacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaPago",
+      "fieldType": "Instant",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "usuarioCreacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaCreacion",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioModificacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaModificacion",
+      "fieldType": "Instant"
+    }
+  ],
+  "jpaMetamodelFiltering": true,
+  "name": "Pago",
+  "pagination": "pagination",
+  "relationships": [
+    {
+      "otherEntityField": "codigoReserva",
+      "otherEntityName": "reserva",
+      "otherEntityRelationshipName": "pago",
+      "relationshipName": "reserva",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

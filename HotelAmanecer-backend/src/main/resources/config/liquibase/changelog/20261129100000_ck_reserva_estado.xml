@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Corrección: en H2 la restricción ck_reserva_estado escrita con IN (...) fallaba al editar
+        una reserva ("Check constraint invalid"). Se vuelve a crear con comparaciones OR,
+        que validan exactamente los mismos estados.
+    -->
+    <changeSet id="20261129100000-1" author="hotel-amanecer">
+        <sql>ALTER TABLE reserva DROP CONSTRAINT IF EXISTS ck_reserva_estado</sql>
+        <sql>ALTER TABLE reserva ADD CONSTRAINT ck_reserva_estado CHECK (estado = 'PENDIENTE_PAGO' OR estado = 'CONFIRMADA' OR estado = 'ACTIVA' OR estado = 'CERRADA' OR estado = 'CANCELADA')</sql>
+    </changeSet>
+</databaseChangeLog>

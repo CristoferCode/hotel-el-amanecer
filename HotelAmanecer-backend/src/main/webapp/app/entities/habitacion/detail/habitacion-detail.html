@@ -1,0 +1,80 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (habitacion(); as habitacionRef) {
+      <div>
+        <h2 data-cy="habitacionDetailsHeading"><span jhiTranslate="elHotelAmanecerApp.habitacion.detail.title">Habitacion</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ habitacionRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.habitacion.tipoHabitacion">Tipo Habitacion</span></dt>
+          <dd>
+            <span>{{ habitacionRef.tipoHabitacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.habitacion.numero">Numero</span></dt>
+          <dd>
+            <span>{{ habitacionRef.numero }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.habitacion.capacidad">Capacidad</span></dt>
+          <dd>
+            <span>{{ habitacionRef.capacidad }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.habitacion.precioPorNoche">Precio Por Noche</span></dt>
+          <dd>
+            <span>{{ habitacionRef.precioPorNoche }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.habitacion.estado">Estado</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.EstadoHabitacion.' + (habitacionRef.estado ?? 'null')">{{
+              { null: '', DISPONIBLE: 'DISPONIBLE', OCUPADA: 'OCUPADA', LIMPIEZA: 'LIMPIEZA', MANTENIMIENTO: 'MANTENIMIENTO' }[
+                habitacionRef.estado ?? 'null'
+              ]
+            }}</span>
+          </dd>
+          <dt>
+            <span
+              [ngbTooltip]="'elHotelAmanecerApp.habitacion.help.fechaFinLimpieza' | translate"
+              jhiTranslate="elHotelAmanecerApp.habitacion.fechaFinLimpieza"
+              >Fecha Fin Limpieza</span
+            >
+          </dt>
+          <dd>
+            <span>{{ habitacionRef.fechaFinLimpieza | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.habitacion.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ habitacionRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.habitacion.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ habitacionRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.habitacion.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ habitacionRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.habitacion.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ habitacionRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/habitacion', habitacionRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

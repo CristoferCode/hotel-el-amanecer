@@ -1,0 +1,23 @@
+@* Controles de paginación para las listas que vienen de JHipster (X-Total-Count). *@
+@if (Total > 0)
+{
+    <div class="paginacion">
+        <span>@Desde–@Hasta de @Total</span>
+        <div class="btn-group">
+            <button class="btn btn-sm btn-outline-secondary" disabled="@(Pagina == 0)" @onclick="() => Cambiar(Pagina - 1)">Anterior</button>
+            <button class="btn btn-sm btn-outline-secondary" disabled="@(Hasta >= Total)" @onclick="() => Cambiar(Pagina + 1)">Siguiente</button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Pagina { get; set; }
+    [Parameter] public int Tamano { get; set; } = 20;
+    [Parameter] public long Total { get; set; }
+    [Parameter] public EventCallback<int> PaginaCambiada { get; set; }
+
+    private long Desde => Total == 0 ? 0 : (long)Pagina * Tamano + 1;
+    private long Hasta => Math.Min((long)(Pagina + 1) * Tamano, Total);
+
+    private Task Cambiar(int nueva) => PaginaCambiada.InvokeAsync(nueva);
+}

@@ -1,0 +1,115 @@
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    width: 100%;
+    min-height: 4.25rem;
+    padding: 0.65rem 1.5rem;
+    background: linear-gradient(105deg, #1b2440 0%, #5a2a4e 60%, #c2552d 100%);
+    box-shadow: 0 3px 14px rgba(8, 22, 48, 0.16);
+}
+
+.header-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.1rem;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.header-about {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.header-about:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.content {
+    padding: 1.25rem 2rem;
+}
+
+/* El login conserva su pantalla completa y no hereda el padding del contenido. */
+.content:has(.login-page) {
+    padding: 0;
+}
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+@media (max-width: 1100px) {
+    .app-header {
+        position: relative;
+        flex-wrap: wrap;
+        padding: 0.65rem 1rem;
+    }
+
+    .header-tools {
+        gap: 0.65rem;
+    }
+
+    .content {
+        padding: 1rem;
+    }
+
+    .content:has(.login-page) {
+        padding: 0;
+    }
+}
+
+.header-user {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.15;
+    color: #fff;
+}
+
+.header-user-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.header-user-role {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.75);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}

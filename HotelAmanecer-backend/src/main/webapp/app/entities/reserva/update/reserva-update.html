@@ -1,0 +1,465 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2 id="jhi-reserva-heading" data-cy="ReservaCreateUpdateHeading" jhiTranslate="elHotelAmanecerApp.reserva.home.createOrEditLabel">
+        Crear o editar Reserva
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let codigoReservaRef = editForm.get('codigoReserva')!;
+        <div class="mb-3">
+          <label
+            class="form-label"
+            for="field_codigoReserva"
+            [ngbTooltip]="'elHotelAmanecerApp.reserva.help.codigoReserva' | translate"
+            jhiTranslate="elHotelAmanecerApp.reserva.codigoReserva"
+            >Codigo Reserva</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="codigoReserva"
+            id="field_codigoReserva"
+            data-cy="codigoReserva"
+            formControlName="codigoReserva"
+          />
+          @if (codigoReservaRef.invalid && (codigoReservaRef.dirty || codigoReservaRef.touched)) {
+            <div>
+              @if (codigoReservaRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let fechaEntradaRef = editForm.get('fechaEntrada')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaEntrada" jhiTranslate="elHotelAmanecerApp.reserva.fechaEntrada">Fecha Entrada</label>
+          <div class="input-group">
+            <input
+              id="field_fechaEntrada"
+              data-cy="fechaEntrada"
+              type="text"
+              class="form-control"
+              name="fechaEntrada"
+              ngbDatepicker
+              #fechaEntradaDp="ngbDatepicker"
+              formControlName="fechaEntrada"
+            />
+            <button type="button" class="btn btn-secondary" (click)="fechaEntradaDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+          @if (fechaEntradaRef.invalid && (fechaEntradaRef.dirty || fechaEntradaRef.touched)) {
+            <div>
+              @if (fechaEntradaRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let horaEntradaRef = editForm.get('horaEntrada')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_horaEntrada" jhiTranslate="elHotelAmanecerApp.reserva.horaEntrada">Hora Entrada</label>
+          <input
+            type="text"
+            class="form-control"
+            name="horaEntrada"
+            id="field_horaEntrada"
+            data-cy="horaEntrada"
+            formControlName="horaEntrada"
+          />
+          @if (horaEntradaRef.invalid && (horaEntradaRef.dirty || horaEntradaRef.touched)) {
+            <div>
+              @if (horaEntradaRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let fechaSalidaRef = editForm.get('fechaSalida')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaSalida" jhiTranslate="elHotelAmanecerApp.reserva.fechaSalida">Fecha Salida</label>
+          <div class="input-group">
+            <input
+              id="field_fechaSalida"
+              data-cy="fechaSalida"
+              type="text"
+              class="form-control"
+              name="fechaSalida"
+              ngbDatepicker
+              #fechaSalidaDp="ngbDatepicker"
+              formControlName="fechaSalida"
+            />
+            <button type="button" class="btn btn-secondary" (click)="fechaSalidaDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+          @if (fechaSalidaRef.invalid && (fechaSalidaRef.dirty || fechaSalidaRef.touched)) {
+            <div>
+              @if (fechaSalidaRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let horaSalidaRef = editForm.get('horaSalida')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_horaSalida" jhiTranslate="elHotelAmanecerApp.reserva.horaSalida">Hora Salida</label>
+          <input
+            type="text"
+            class="form-control"
+            name="horaSalida"
+            id="field_horaSalida"
+            data-cy="horaSalida"
+            formControlName="horaSalida"
+          />
+          @if (horaSalidaRef.invalid && (horaSalidaRef.dirty || horaSalidaRef.touched)) {
+            <div>
+              @if (horaSalidaRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let cantidadHuespedesRef = editForm.get('cantidadHuespedes')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_cantidadHuespedes" jhiTranslate="elHotelAmanecerApp.reserva.cantidadHuespedes"
+            >Cantidad Huespedes</label
+          >
+          <input
+            type="number"
+            class="form-control"
+            name="cantidadHuespedes"
+            id="field_cantidadHuespedes"
+            data-cy="cantidadHuespedes"
+            formControlName="cantidadHuespedes"
+          />
+          @if (cantidadHuespedesRef.invalid && (cantidadHuespedesRef.dirty || cantidadHuespedesRef.touched)) {
+            <div>
+              @if (cantidadHuespedesRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+              @if (cantidadHuespedesRef.errors?.min) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '1' }"
+                  >Este campo debe ser mayor que 1.</small
+                >
+              }
+              <small class="form-text text-danger" [hidden]="!cantidadHuespedesRef.errors?.number" jhiTranslate="entity.validation.number"
+                >Este campo debe ser un número.</small
+              >
+            </div>
+          }
+        </div>
+
+        @let cantidadNochesRef = editForm.get('cantidadNoches')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_cantidadNoches" jhiTranslate="elHotelAmanecerApp.reserva.cantidadNoches"
+            >Cantidad Noches</label
+          >
+          <input
+            type="number"
+            class="form-control"
+            name="cantidadNoches"
+            id="field_cantidadNoches"
+            data-cy="cantidadNoches"
+            formControlName="cantidadNoches"
+          />
+          @if (cantidadNochesRef.invalid && (cantidadNochesRef.dirty || cantidadNochesRef.touched)) {
+            <div>
+              @if (cantidadNochesRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+              @if (cantidadNochesRef.errors?.min) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '1' }"
+                  >Este campo debe ser mayor que 1.</small
+                >
+              }
+              <small class="form-text text-danger" [hidden]="!cantidadNochesRef.errors?.number" jhiTranslate="entity.validation.number"
+                >Este campo debe ser un número.</small
+              >
+            </div>
+          }
+        </div>
+
+        @let descuentoAplicadoRef = editForm.get('descuentoAplicado')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_descuentoAplicado" jhiTranslate="elHotelAmanecerApp.reserva.descuentoAplicado"
+            >Descuento Aplicado</label
+          >
+          <input
+            type="number"
+            class="form-control"
+            name="descuentoAplicado"
+            id="field_descuentoAplicado"
+            data-cy="descuentoAplicado"
+            formControlName="descuentoAplicado"
+          />
+          @if (descuentoAplicadoRef.invalid && (descuentoAplicadoRef.dirty || descuentoAplicadoRef.touched)) {
+            <div>
+              @if (descuentoAplicadoRef.errors?.min) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '0' }"
+                  >Este campo debe ser mayor que 0.</small
+                >
+              }
+              <small class="form-text text-danger" [hidden]="!descuentoAplicadoRef.errors?.number" jhiTranslate="entity.validation.number"
+                >Este campo debe ser un número.</small
+              >
+            </div>
+          }
+        </div>
+
+        @let importeTotalRef = editForm.get('importeTotal')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_importeTotal" jhiTranslate="elHotelAmanecerApp.reserva.importeTotal">Importe Total</label>
+          <input
+            type="number"
+            class="form-control"
+            name="importeTotal"
+            id="field_importeTotal"
+            data-cy="importeTotal"
+            formControlName="importeTotal"
+          />
+          @if (importeTotalRef.invalid && (importeTotalRef.dirty || importeTotalRef.touched)) {
+            <div>
+              @if (importeTotalRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+              @if (importeTotalRef.errors?.min) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.min" [translateValues]="{ min: '0' }"
+                  >Este campo debe ser mayor que 0.</small
+                >
+              }
+              <small class="form-text text-danger" [hidden]="!importeTotalRef.errors?.number" jhiTranslate="entity.validation.number"
+                >Este campo debe ser un número.</small
+              >
+            </div>
+          }
+        </div>
+
+        @let estadoRef = editForm.get('estado')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_estado" jhiTranslate="elHotelAmanecerApp.reserva.estado">Estado</label>
+          <select class="form-select" name="estado" formControlName="estado" id="field_estado" data-cy="estado">
+            <option [ngValue]="null">{{ 'elHotelAmanecerApp.EstadoReserva.null' | translate }}</option>
+            @for (estadoReserva of estadoReservaValues; track $index) {
+              <option [value]="estadoReserva">{{ 'elHotelAmanecerApp.EstadoReserva.' + estadoReserva | translate }}</option>
+            }
+          </select>
+          @if (estadoRef.invalid && (estadoRef.dirty || estadoRef.touched)) {
+            <div>
+              @if (estadoRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaHoraCheckIn" jhiTranslate="elHotelAmanecerApp.reserva.fechaHoraCheckIn"
+            >Fecha Hora Check In</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaHoraCheckIn"
+              data-cy="fechaHoraCheckIn"
+              type="datetime-local"
+              class="form-control"
+              name="fechaHoraCheckIn"
+              formControlName="fechaHoraCheckIn"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaHoraCheckOut" jhiTranslate="elHotelAmanecerApp.reserva.fechaHoraCheckOut"
+            >Fecha Hora Check Out</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaHoraCheckOut"
+              data-cy="fechaHoraCheckOut"
+              type="datetime-local"
+              class="form-control"
+              name="fechaHoraCheckOut"
+              formControlName="fechaHoraCheckOut"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3 form-check">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            name="recordatorio2DiasEnviado"
+            id="field_recordatorio2DiasEnviado"
+            data-cy="recordatorio2DiasEnviado"
+            formControlName="recordatorio2DiasEnviado"
+          />
+          <label
+            class="form-check-label"
+            for="field_recordatorio2DiasEnviado"
+            [ngbTooltip]="'elHotelAmanecerApp.reserva.help.recordatorio2DiasEnviado' | translate"
+            jhiTranslate="elHotelAmanecerApp.reserva.recordatorio2DiasEnviado"
+            >Recordatorio 2 Dias Enviado</label
+          >
+        </div>
+
+        <div class="mb-3 form-check">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            name="recordatorio1DiaEnviado"
+            id="field_recordatorio1DiaEnviado"
+            data-cy="recordatorio1DiaEnviado"
+            formControlName="recordatorio1DiaEnviado"
+          />
+          <label
+            class="form-check-label"
+            for="field_recordatorio1DiaEnviado"
+            jhiTranslate="elHotelAmanecerApp.reserva.recordatorio1DiaEnviado"
+            >Recordatorio 1 Dia Enviado</label
+          >
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioCreacion" jhiTranslate="elHotelAmanecerApp.reserva.usuarioCreacion"
+            >Usuario Creacion</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="usuarioCreacion"
+            id="field_usuarioCreacion"
+            data-cy="usuarioCreacion"
+            formControlName="usuarioCreacion"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaCreacion" jhiTranslate="elHotelAmanecerApp.reserva.fechaCreacion">Fecha Creacion</label>
+          <div class="d-flex">
+            <input
+              id="field_fechaCreacion"
+              data-cy="fechaCreacion"
+              type="datetime-local"
+              class="form-control"
+              name="fechaCreacion"
+              formControlName="fechaCreacion"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioModificacion" jhiTranslate="elHotelAmanecerApp.reserva.usuarioModificacion"
+            >Usuario Modificacion</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="usuarioModificacion"
+            id="field_usuarioModificacion"
+            data-cy="usuarioModificacion"
+            formControlName="usuarioModificacion"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaModificacion" jhiTranslate="elHotelAmanecerApp.reserva.fechaModificacion"
+            >Fecha Modificacion</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaModificacion"
+              data-cy="fechaModificacion"
+              type="datetime-local"
+              class="form-control"
+              name="fechaModificacion"
+              formControlName="fechaModificacion"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuario" jhiTranslate="elHotelAmanecerApp.reserva.usuario">Usuario</label>
+          <select
+            class="form-select"
+            id="field_usuario"
+            data-cy="usuario"
+            name="usuario"
+            formControlName="usuario"
+            [compareWith]="compareUsuario"
+          >
+            <option [ngValue]="null"></option>
+            @for (usuarioOption of usuariosSharedCollection(); track $index) {
+              <option [ngValue]="usuarioOption">{{ usuarioOption.correo }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_habitacion" jhiTranslate="elHotelAmanecerApp.reserva.habitacion">Habitacion</label>
+          <select
+            class="form-select"
+            id="field_habitacion"
+            data-cy="habitacion"
+            name="habitacion"
+            formControlName="habitacion"
+            [compareWith]="compareHabitacion"
+          >
+            <option [ngValue]="null"></option>
+            @for (habitacionOption of habitacionsSharedCollection(); track $index) {
+              <option [ngValue]="habitacionOption">{{ habitacionOption.numero }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_promocion" jhiTranslate="elHotelAmanecerApp.reserva.promocion">Promocion</label>
+          <select
+            class="form-select"
+            id="field_promocion"
+            data-cy="promocion"
+            name="promocion"
+            formControlName="promocion"
+            [compareWith]="comparePromocion"
+          >
+            <option [ngValue]="null"></option>
+            @for (promocionOption of promocionsSharedCollection(); track $index) {
+              <option [ngValue]="promocionOption">{{ promocionOption.codigoPromocion }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

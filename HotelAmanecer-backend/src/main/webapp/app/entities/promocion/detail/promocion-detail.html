@@ -1,0 +1,96 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (promocion(); as promocionRef) {
+      <div>
+        <h2 data-cy="promocionDetailsHeading"><span jhiTranslate="elHotelAmanecerApp.promocion.detail.title">Promocion</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ promocionRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.codigoPromocion">Codigo Promocion</span></dt>
+          <dd>
+            <span>{{ promocionRef.codigoPromocion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.descripcion">Descripcion</span></dt>
+          <dd>
+            <span>{{ promocionRef.descripcion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.categoria">Categoria</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.CategoriaPromocion.' + (promocionRef.categoria ?? 'null')">{{
+              {
+                null: '',
+                GENERAL_CUPON: 'GENERAL_CUPON',
+                TEMPORADA: 'TEMPORADA',
+                ESTANCIA_PROLONGADA: 'ESTANCIA_PROLONGADA',
+                GRUPO_HUESPEDES: 'GRUPO_HUESPEDES',
+              }[promocionRef.categoria ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.tipoDescuento">Tipo Descuento</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.TipoDescuento.' + (promocionRef.tipoDescuento ?? 'null')">{{
+              { null: '', PORCENTAJE: 'PORCENTAJE', MONTO_FIJO: 'MONTO_FIJO' }[promocionRef.tipoDescuento ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.valorDescuento">Valor Descuento</span></dt>
+          <dd>
+            <span>{{ promocionRef.valorDescuento }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.minNoches">Min Noches</span></dt>
+          <dd>
+            <span>{{ promocionRef.minNoches }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.minHuespedes">Min Huespedes</span></dt>
+          <dd>
+            <span>{{ promocionRef.minHuespedes }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.fechaInicio">Fecha Inicio</span></dt>
+          <dd>
+            <span>{{ promocionRef.fechaInicio | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.fechaFin">Fecha Fin</span></dt>
+          <dd>
+            <span>{{ promocionRef.fechaFin | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.activo">Activo</span></dt>
+          <dd>
+            <span>{{ promocionRef.activo }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ promocionRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ promocionRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ promocionRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.promocion.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ promocionRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/promocion', promocionRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

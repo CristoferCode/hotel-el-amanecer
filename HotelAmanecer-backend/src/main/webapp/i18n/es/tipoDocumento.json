@@ -1,0 +1,10 @@
+{
+  "elHotelAmanecerApp": {
+    "TipoDocumento": {
+      "null": "",
+      "DNI": "DNI",
+      "PASAPORTE": "PASAPORTE",
+      "CARNET_EXTRANJERIA": "CARNET_EXTRANJERIA"
+    }
+  }
+}

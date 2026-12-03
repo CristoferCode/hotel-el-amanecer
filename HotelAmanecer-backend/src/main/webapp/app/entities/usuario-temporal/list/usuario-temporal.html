@@ -1,0 +1,173 @@
+<div>
+  <h2 id="page-heading" data-cy="UsuarioTemporalHeading">
+    <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.home.title">Usuario Temporals</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.home.refreshListLabel">Refrescar lista</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-usuario-temporal"
+        [routerLink]="['/usuario-temporal/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.home.createLabel">Crear nuevo Usuario Temporal</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (usuarioTemporals().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.home.notFound">Ningún Usuario Temporals encontrado</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="nombres">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.nombres">Nombres</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="apellidos">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.apellidos">Apellidos</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="correo">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.correo">Correo</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="estadoVerificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.estadoVerificacion">Estado Verificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.usuarioCreacion">Usuario Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.fechaCreacion">Fecha Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.usuarioModificacion">Usuario Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.fechaModificacion">Fecha Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuario.correo">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.usuario">Usuario</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="correoValidacion.correo">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.correoValidacion">Correo Validacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (usuarioTemporal of usuarioTemporals(); track trackId(usuarioTemporal)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/usuario-temporal', usuarioTemporal.id, 'view']">{{ usuarioTemporal.id }}</a>
+              </td>
+              <td>{{ usuarioTemporal.nombres }}</td>
+              <td>{{ usuarioTemporal.apellidos }}</td>
+              <td>{{ usuarioTemporal.correo }}</td>
+              <td [jhiTranslate]="'elHotelAmanecerApp.EstadoVerificacion.' + (usuarioTemporal.estadoVerificacion ?? 'null')">
+                {{
+                  { null: '', PENDIENTE: 'PENDIENTE', VERIFICADO: 'VERIFICADO', EXPIRADO: 'EXPIRADO' }[
+                    usuarioTemporal.estadoVerificacion ?? 'null'
+                  ]
+                }}
+              </td>
+              <td>{{ usuarioTemporal.usuarioCreacion }}</td>
+              <td>{{ usuarioTemporal.fechaCreacion | formatMediumDatetime }}</td>
+              <td>{{ usuarioTemporal.usuarioModificacion }}</td>
+              <td>{{ usuarioTemporal.fechaModificacion | formatMediumDatetime }}</td>
+              <td>
+                @if (usuarioTemporal.usuario) {
+                  <div>
+                    <a [routerLink]="['/usuario', usuarioTemporal.usuario.id, 'view']">{{ usuarioTemporal.usuario.correo }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (usuarioTemporal.correoValidacion) {
+                  <div>
+                    <a [routerLink]="['/correo-validacion', usuarioTemporal.correoValidacion.id, 'view']">{{
+                      usuarioTemporal.correoValidacion.correo
+                    }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a
+                    [routerLink]="['/usuario-temporal', usuarioTemporal.id, 'view']"
+                    class="btn btn-info btn-sm"
+                    data-cy="entityDetailsButton"
+                  >
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
+                  </a>
+
+                  <a
+                    [routerLink]="['/usuario-temporal', usuarioTemporal.id, 'edit']"
+                    class="btn btn-primary btn-sm"
+                    data-cy="entityEditButton"
+                  >
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
+                  </a>
+
+                  <button type="button" (click)="delete(usuarioTemporal)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

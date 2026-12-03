@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!-- Restricciones CHECK generadas desde las validaciones del modelo.jdl (rangos, enums y fechas). -->
+    <!-- failOnError=false: si datos antiguos no cumplen una regla, el backend igual arranca. -->
+    <changeSet id="20261124130000-ck_correo_validacion_codigo_verificacion_len" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE correo_validacion ADD CONSTRAINT ck_correo_validacion_codigo_verificacion_len CHECK (CHAR_LENGTH(codigo_verificacion) &gt;= 6)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_correo_validacion_intentos" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE correo_validacion ADD CONSTRAINT ck_correo_validacion_intentos CHECK (intentos &gt;= 0)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_documento_persona_tipo_documento" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE documento_persona ADD CONSTRAINT ck_documento_persona_tipo_documento CHECK (tipo_documento IN ('DNI', 'PASAPORTE', 'CARNET_EXTRANJERIA'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_habitacion_capacidad" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE habitacion ADD CONSTRAINT ck_habitacion_capacidad CHECK (capacidad BETWEEN 1 AND 10)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_habitacion_precio_por_noche" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE habitacion ADD CONSTRAINT ck_habitacion_precio_por_noche CHECK (precio_por_noche &gt;= 0)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_habitacion_estado" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE habitacion ADD CONSTRAINT ck_habitacion_estado CHECK (estado IN ('DISPONIBLE', 'OCUPADA', 'LIMPIEZA', 'MANTENIMIENTO'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_pago_monto" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE pago ADD CONSTRAINT ck_pago_monto CHECK (monto &gt;= 0)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_pago_metodo_pago" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE pago ADD CONSTRAINT ck_pago_metodo_pago CHECK (metodo_pago IN ('TARJETA', 'YAPE', 'PLIN', 'TRANSFERENCIA'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_pago_estado_pago" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE pago ADD CONSTRAINT ck_pago_estado_pago CHECK (estado_pago IN ('PENDIENTE', 'EXITOSO', 'FALLIDO'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_promocion_categoria" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE promocion ADD CONSTRAINT ck_promocion_categoria CHECK (categoria IN ('GENERAL_CUPON', 'TEMPORADA', 'ESTANCIA_PROLONGADA', 'GRUPO_HUESPEDES'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_promocion_tipo_descuento" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE promocion ADD CONSTRAINT ck_promocion_tipo_descuento CHECK (tipo_descuento IN ('PORCENTAJE', 'MONTO_FIJO'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_promocion_valor_descuento" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE promocion ADD CONSTRAINT ck_promocion_valor_descuento CHECK (valor_descuento &gt;= 0)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_promocion_min_noches" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE promocion ADD CONSTRAINT ck_promocion_min_noches CHECK (min_noches &gt;= 1)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_promocion_min_huespedes" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE promocion ADD CONSTRAINT ck_promocion_min_huespedes CHECK (min_huespedes &gt;= 1)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_reporte_incidencia_tipo_incidencia" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE reporte_incidencia ADD CONSTRAINT ck_reporte_incidencia_tipo_incidencia CHECK (tipo_incidencia IN ('TECNICA', 'RESERVA', 'SISTEMA', 'OTRO'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_reporte_incidencia_estado_revision" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE reporte_incidencia ADD CONSTRAINT ck_reporte_incidencia_estado_revision CHECK (estado_revision IN ('PENDIENTE', 'EN_PROCESO', 'RESUELTO', 'RECHAZADO'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_reserva_cantidad_huespedes" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE reserva ADD CONSTRAINT ck_reserva_cantidad_huespedes CHECK (cantidad_huespedes &gt;= 1)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_reserva_cantidad_noches" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE reserva ADD CONSTRAINT ck_reserva_cantidad_noches CHECK (cantidad_noches &gt;= 1)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_reserva_descuento_aplicado" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE reserva ADD CONSTRAINT ck_reserva_descuento_aplicado CHECK (descuento_aplicado &gt;= 0)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_reserva_importe_total" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE reserva ADD CONSTRAINT ck_reserva_importe_total CHECK (importe_total &gt;= 0)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_reserva_estado" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE reserva ADD CONSTRAINT ck_reserva_estado CHECK (estado IN ('PENDIENTE_PAGO', 'CONFIRMADA', 'ACTIVA', 'CERRADA', 'CANCELADA'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_usuario_estado" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE usuario ADD CONSTRAINT ck_usuario_estado CHECK (estado IN ('ACTIVO', 'INACTIVO', 'BLOQUEADO'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_usuario_intentos_fallidos" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE usuario ADD CONSTRAINT ck_usuario_intentos_fallidos CHECK (intentos_fallidos &gt;= 0)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_usuario_temporal_estado_verificacion" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE usuario_temporal ADD CONSTRAINT ck_usuario_temporal_estado_verificacion CHECK (estado_verificacion IN ('PENDIENTE', 'VERIFICADO', 'EXPIRADO'))</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_reserva_fechas" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE reserva ADD CONSTRAINT ck_reserva_fechas CHECK (fecha_salida &gt; fecha_entrada)</sql>
+    </changeSet>
+    <changeSet id="20261124130000-ck_promocion_fechas" author="hotel-amanecer" failOnError="false">
+        <sql>ALTER TABLE promocion ADD CONSTRAINT ck_promocion_fechas CHECK (fecha_fin &gt;= fecha_inicio)</sql>
+    </changeSet>
+</databaseChangeLog>

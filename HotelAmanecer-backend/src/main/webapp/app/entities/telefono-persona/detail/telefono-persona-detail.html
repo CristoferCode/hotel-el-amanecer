@@ -1,0 +1,74 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (telefonoPersona(); as telefonoPersonaRef) {
+      <div>
+        <h2 data-cy="telefonoPersonaDetailsHeading">
+          <span jhiTranslate="elHotelAmanecerApp.telefonoPersona.detail.title">Telefono Persona</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ telefonoPersonaRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.telefonoPersona.codigoPais">Codigo Pais</span></dt>
+          <dd>
+            <span>{{ telefonoPersonaRef.codigoPais }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.telefonoPersona.numeroTelefono">Numero Telefono</span></dt>
+          <dd>
+            <span>{{ telefonoPersonaRef.numeroTelefono }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.telefonoPersona.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ telefonoPersonaRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.telefonoPersona.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ telefonoPersonaRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.telefonoPersona.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ telefonoPersonaRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.telefonoPersona.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ telefonoPersonaRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.telefonoPersona.usuarioTemporal">Usuario Temporal</span></dt>
+          <dd>
+            @if (telefonoPersona()!.usuarioTemporal) {
+              <div>
+                <a [routerLink]="['/usuario-temporal', telefonoPersona()!.usuarioTemporal?.id, 'view']">{{
+                  telefonoPersonaRef.usuarioTemporal?.id
+                }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.telefonoPersona.usuario">Usuario</span></dt>
+          <dd>
+            @if (telefonoPersona()!.usuario) {
+              <div>
+                <a [routerLink]="['/usuario', telefonoPersona()!.usuario?.id, 'view']">{{ telefonoPersonaRef.usuario?.correo }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/telefono-persona', telefonoPersonaRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

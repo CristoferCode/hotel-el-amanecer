@@ -1,0 +1,333 @@
+@page "/cliente/mis-reservas"
+@attribute [RequiereRol(Roles.Cliente)]
+@inject ApiService Api
+@inject IJSRuntime JS
+
+@*
+    Pasos 7 a 10 del Cliente:
+    7. Mis reservas (código, habitación, fechas y horas, importe y estado)
+    8. [REALIZAR PAGO] si está PENDIENTE_PAGO: Tarjeta (PT-), Yape (PY-) o Plin (PP-) → CONFIRMADA
+    9. Comprobante PDF + código QR (se muestra en una ventana encima de la página)
+    10. El backend envía el correo de confirmación con el PDF y el QR adjuntos
+*@
+
+<PageTitle>Mis reservas · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Mis reservas</h1>
+        <p>Revisa tus reservas, realiza el pago y descarga tu comprobante con código QR.</p>
+    </div>
+    <a class="btn btn-primary" href="cliente/buscar">+ Nueva reserva</a>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+@if (!string.IsNullOrEmpty(exito))
+{
+    <div class="alerta alerta-ok">@exito</div>
+}
+
+<div class="panel">
+    @if (cargando)
+    {
+        <p class="vacio">Cargando tus reservas...</p>
+    }
+    else if (reservas.Count == 0)
+    {
+        <p class="vacio">Aún no tienes reservas. <a href="cliente/buscar">Reserva tu primera estadía</a>.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table tabla-hotel">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Habitación</th>
+                        <th>Llegada</th>
+                        <th>Salida</th>
+                        <th class="text-num">Importe</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in reservas)
+                    {
+                        <tr>
+                            <td><strong>@r.CodigoReserva</strong></td>
+                            <td>@r.HabitacionTexto</td>
+                            <td>@r.FechaEntrada.ToString("dd/MM/yyyy") <span class="text-muted small">@r.HoraEntrada</span></td>
+                            <td>@r.FechaSalida.ToString("dd/MM/yyyy") <span class="text-muted small">@r.HoraSalida</span> <span class="text-muted small">(@r.CantidadNoches noche(s))</span></td>
+                            <td class="text-num">
+                                S/ @r.ImporteTotal.ToString("N2")
+                                @if (r.TieneSaldoPorCobrar)
+                                {
+                                    <div class="small">Pagado S/ @r.MontoPagado.ToString("N2")</div>
+                                    <div class="small text-danger fw-semibold">Pendiente S/ @r.SaldoPendiente.ToString("N2")</div>
+                                    <div class="small text-muted">Noches agregadas. Págalo aquí o en recepción.</div>
+                                }
+                                else if (r.SaldoPendiente < 0 && r.Estado is EstadoReserva.CONFIRMADA or EstadoReserva.ACTIVA)
+                                {
+                                    <div class="small">Pagado S/ @r.MontoPagado.ToString("N2")</div>
+                                    <div class="small text-success fw-semibold">A tu favor S/ @((-r.SaldoPendiente).ToString("N2"))</div>
+                                    <div class="small text-muted">Se te devolverá @r.DevolucionTexto.</div>
+                                }
+                            </td>
+                            <td><EstadoBadge Estado="@r.Estado.ToString()" /></td>
+                            <td class="acciones">
+                                @if (r.PuedePagar)
+                                {
+                                    <button class="btn btn-sm btn-primary" @onclick="() => AbrirPago(r)">Realizar pago</button>
+                                }
+                                @if (r.TieneSaldoPorCobrar)
+                                {
+                                    <button class="btn btn-sm btn-primary" @onclick="() => AbrirPago(r)">Pagar saldo</button>
+                                }
+                                @if (r.TieneComprobante)
+                                {
+                                    <button class="btn btn-sm btn-outline-primary" @onclick="() => VerQr(r)">Ver QR</button>
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => DescargarComprobante(r)">PDF</button>
+                                }
+                                @if (r.PuedeCancelar)
+                                {
+                                    @if (confirmarCancelar == r.Id)
+                                    {
+                                        <button class="btn btn-sm btn-danger" @onclick="() => Cancelar(r)" disabled="@procesando">¿Confirmar?</button>
+                                        <button class="btn btn-sm btn-link" @onclick="() => confirmarCancelar = null">No</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-link text-danger" @onclick="() => confirmarCancelar = r.Id">Cancelar</button>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@* ---------- Ventana de pago ---------- *@
+<ModalHotel Visible="@(pagando is not null)" Titulo="@($"Pago de la reserva {pagando?.CodigoReserva}")" AlCerrar="CerrarPago">
+    @if (pagando is not null)
+    {
+        <p class="text-muted mb-3">
+            Habitación @pagando.HabitacionTexto · @pagando.FechaEntrada.ToString("dd/MM/yyyy") @pagando.HoraEntrada
+            al @pagando.FechaSalida.ToString("dd/MM/yyyy") @pagando.HoraSalida
+        </p>
+        @if (pagando.TieneSaldoPorCobrar)
+        {
+            <p class="mb-1">Tu reserva ahora es de @pagando.CantidadNoches noche(s): total S/ @pagando.ImporteTotal.ToString("N2"). Ya pagaste S/ @pagando.MontoPagado.ToString("N2").</p>
+            <p class="fs-5 mb-3">Saldo a pagar: <strong>S/ @pagando.SaldoPendiente.ToString("N2")</strong></p>
+        }
+        else
+        {
+            <p class="fs-5 mb-3">Total a pagar: <strong>S/ @pagando.ImporteTotal.ToString("N2")</strong></p>
+        }
+
+        @if (!string.IsNullOrEmpty(errorPago))
+        {
+            <div class="alerta alerta-error">@errorPago</div>
+        }
+
+        <SelectorPago Pago="pago" Deshabilitado="procesando" AlCambiar="() => { }" />
+
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary" @onclick="Pagar" disabled="@(procesando || !CodigoValido)">
+                @(procesando ? "Procesando pago..." : $"Pagar S/ {(pagando.TieneSaldoPorCobrar ? pagando.SaldoPendiente : pagando.ImporteTotal):N2}")
+            </button>
+            <button class="btn btn-link" @onclick="CerrarPago" disabled="@procesando">Cancelar</button>
+        </div>
+        <p class="small text-muted mt-2 mb-0">Pago simulado para el proyecto: no se cobra dinero real ni se piden datos de tarjeta.</p>
+    }
+</ModalHotel>
+
+@* ---------- Ventana del QR (antes quedaba arriba de la tabla y no se veía) ---------- *@
+<ModalHotel Visible="@(qrDe is not null)" Titulo="@($"Código QR · {qrDe?.CodigoReserva}")" AlCerrar="CerrarQr">
+    @if (qrDe is not null)
+    {
+        <div class="text-center">
+            @if (qrBase64 is null)
+            {
+                <p class="vacio">Generando código QR...</p>
+            }
+            else
+            {
+                <img class="qr-imagen qr-grande" src="@($"data:image/png;base64,{qrBase64}")" alt="Código QR de la reserva @qrDe.CodigoReserva" />
+            }
+            <p class="fw-semibold mt-2 mb-1">@qrDe.CodigoReserva</p>
+            <p class="text-muted small">
+                Habitación @qrDe.HabitacionTexto · llegada @qrDe.FechaEntrada.ToString("dd/MM/yyyy") @qrDe.HoraEntrada.<br />
+                Preséntalo junto con tu documento al llegar y al retirarte del hotel.
+            </p>
+            <div class="d-flex gap-2 justify-content-center flex-wrap">
+                <button class="btn btn-primary" @onclick="() => DescargarComprobante(qrDe!)">Descargar comprobante PDF</button>
+                <button class="btn btn-outline-secondary" @onclick="DescargarQr" disabled="@(qrBase64 is null)">Descargar QR</button>
+            </div>
+        </div>
+    }
+</ModalHotel>
+
+@code {
+    [SupplyParameterFromQuery(Name = "pagar")]
+    public long? PagarId { get; set; }
+
+    private List<ReservaResumen> reservas = new();
+    private ReservaResumen? pagando;
+    private ReservaResumen? qrDe;
+    private string? qrBase64;
+    private long? confirmarCancelar;
+    private PagoRequest pago = new();
+    private bool cargando = true;
+    private bool procesando;
+    private string? error;
+    private string? errorPago;
+    private string? exito;
+
+    private bool CodigoValido =>
+        System.Text.RegularExpressions.Regex.IsMatch(pago.NumeroOperacion, @"^P[TYP]-\d{6,12}$");
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Cargar();
+        if (PagarId is long id && reservas.FirstOrDefault(r => r.Id == id && r.PuedePagar) is { } pendiente)
+            AbrirPago(pendiente);
+    }
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        try
+        {
+            reservas = await Api.GetAsync<List<ReservaResumen>>("api/cliente/reservas") ?? new();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void AbrirPago(ReservaResumen r)
+    {
+        pagando = r;
+        pago = new PagoRequest();
+        errorPago = null;
+        error = null;
+        exito = null;
+    }
+
+    private void CerrarPago()
+    {
+        if (!procesando) pagando = null;
+    }
+
+    private void CerrarQr()
+    {
+        qrDe = null;
+        qrBase64 = null;
+    }
+
+    private async Task Pagar()
+    {
+        if (pagando is null) return;
+        if (!CodigoValido)
+        {
+            errorPago = "Escribe el código de operación: solo números, de 6 a 12 dígitos.";
+            return;
+        }
+
+        procesando = true;
+        errorPago = null;
+        try
+        {
+            var esSaldo = pagando.TieneSaldoPorCobrar;
+            var saldo = pagando.SaldoPendiente;
+            var confirmada = await Api.PostJsonAsync<ReservaResumen>($"api/cliente/reservas/{pagando.Id}/pagar", pago);
+            procesando = false;
+            pagando = null;
+            exito = esSaldo
+                ? $"¡Pago exitoso! Pagaste el saldo de S/ {saldo:N2}. Tu reserva {confirmada?.CodigoReserva} ya no tiene pagos pendientes."
+                : "¡Pago exitoso! Tu reserva está CONFIRMADA. Te enviamos el comprobante PDF y el código QR a tu correo.";
+            await Cargar();
+            if (confirmada is not null && !esSaldo)
+                await VerQr(confirmada);
+        }
+        catch (ApiException ex)
+        {
+            errorPago = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private async Task Cancelar(ReservaResumen r)
+    {
+        procesando = true;
+        error = null;
+        exito = null;
+        try
+        {
+            await Api.PostJsonAsync<ReservaResumen>($"api/cliente/reservas/{r.Id}/cancelar");
+            exito = $"La reserva {r.CodigoReserva} fue cancelada.";
+            confirmarCancelar = null;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private async Task VerQr(ReservaResumen r)
+    {
+        error = null;
+        qrDe = r;
+        qrBase64 = null;
+        StateHasChanged();
+        try
+        {
+            qrBase64 = Convert.ToBase64String(await Api.GetBytesAsync($"api/cliente/reservas/{r.Id}/qr"));
+        }
+        catch (ApiException ex)
+        {
+            qrDe = null;
+            error = ex.Message;
+        }
+    }
+
+    private async Task DescargarQr()
+    {
+        if (qrDe is null || qrBase64 is null) return;
+        await JS.InvokeVoidAsync("hotel.descargar", $"qr-{qrDe.CodigoReserva}.png", "image/png", qrBase64);
+    }
+
+    private async Task DescargarComprobante(ReservaResumen r)
+    {
+        error = null;
+        try
+        {
+            var pdf = await Api.GetBytesAsync($"api/cliente/reservas/{r.Id}/comprobante");
+            await JS.InvokeVoidAsync("hotel.descargar", $"comprobante-{r.CodigoReserva}.pdf", "application/pdf", Convert.ToBase64String(pdf));
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

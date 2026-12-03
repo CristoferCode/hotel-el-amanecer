@@ -1,0 +1,12 @@
+{
+  "elHotelAmanecerApp": {
+    "EstadoReserva": {
+      "null": "",
+      "PENDIENTE_PAGO": "PENDIENTE_PAGO",
+      "CONFIRMADA": "CONFIRMADA",
+      "ACTIVA": "ACTIVA",
+      "CERRADA": "CERRADA",
+      "CANCELADA": "CANCELADA"
+    }
+  }
+}

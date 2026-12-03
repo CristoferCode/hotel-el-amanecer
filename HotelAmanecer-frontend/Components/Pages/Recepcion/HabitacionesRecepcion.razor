@@ -1,0 +1,178 @@
+@page "/recepcion/habitaciones"
+@attribute [RequiereRol(Roles.Recepcionista, Roles.Admin)]
+@implements IDisposable
+@inject ApiService Api
+@inject AuthenticationStateProvider AuthState
+
+@*
+    Flujo 3 del Recepcionista: estado de habitaciones y limpieza.
+    Después de la salida la habitación queda en LIMPIEZA durante el tiempo de preparación
+    (limpieza general, cambio de sábanas y almohadas, reposición de artículos y revisión).
+    Al terminar el tiempo el backend la pasa a DISPONIBLE; también se puede marcar manualmente.
+*@
+
+<PageTitle>Habitaciones · Recepción</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Estado de habitaciones</h1>
+        <p>Se actualiza cada 30 segundos.</p>
+    </div>
+    <button class="btn btn-outline-primary" @onclick="Cargar" disabled="@cargando">Actualizar</button>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+@if (!string.IsNullOrEmpty(exito))
+{
+    <div class="alerta alerta-ok">@exito</div>
+}
+
+<div class="stats mb-3">
+    @foreach (var estado in Enum.GetValues<EstadoHabitacion>())
+    {
+        <button class="stat stat-filtro @(filtro == estado ? "stat-seleccionado" : "")" @onclick="() => filtro = filtro == estado ? null : estado">
+            <span>@estado</span>
+            <strong>@habitaciones.Count(h => h.Estado == estado)</strong>
+        </button>
+    }
+</div>
+
+<div class="hab-grid">
+    @foreach (var h in habitaciones.Where(h => filtro is null || h.Estado == filtro))
+    {
+        <div class="hab hab-@h.Estado">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <strong class="hab-numero">@h.Numero</strong>
+                    <div class="small text-muted">@h.TipoHabitacion · @h.Capacidad pers.</div>
+                </div>
+                <EstadoBadge Estado="@h.Estado.ToString()" />
+            </div>
+
+            @switch (h.Estado)
+            {
+                case EstadoHabitacion.OCUPADA:
+                    <p class="small mb-0 mt-2">
+                        @h.Huesped<br />
+                        <span class="text-muted">@h.CodigoReserva · sale el @h.FechaSalida?.ToString("dd/MM/yyyy")</span>
+                    </p>
+                    break;
+                case EstadoHabitacion.LIMPIEZA:
+                    <ul class="small text-muted mb-2 mt-2 ps-3">
+                        <li>Limpieza general</li>
+                        <li>Cambio de sábanas y almohadas</li>
+                        <li>Reposición de artículos y revisión</li>
+                    </ul>
+                    @if (h.FechaFinLimpieza is DateTimeOffset fin)
+                    {
+                        <p class="small mb-2">@TextoRestante(fin)</p>
+                    }
+                    <button class="btn btn-sm btn-primary w-100" @onclick="() => TerminarLimpieza(h)" disabled="@cargando">Limpieza terminada</button>
+                    break;
+                case EstadoHabitacion.DISPONIBLE:
+                    <button class="btn btn-sm btn-outline-secondary w-100 mt-2" @onclick="() => IniciarLimpieza(h)" disabled="@cargando">Enviar a limpieza</button>
+                    break;
+                default:
+                    <p class="small text-muted mb-0 mt-2">Fuera de servicio (lo gestiona el administrador).</p>
+                    break;
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool esAdmin;
+    private List<HabitacionEstado> habitaciones = new();
+    private EstadoHabitacion? filtro;
+    private bool cargando;
+    private string? error;
+    private string? exito;
+    private readonly CancellationTokenSource cts = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var estado = await AuthState.GetAuthenticationStateAsync();
+        esAdmin = estado.User.IsInRole(Roles.Admin);
+        await Cargar();
+        _ = RefrescarPeriodicamente();
+    }
+
+    private async Task RefrescarPeriodicamente()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cts.Token))
+            {
+                await InvokeAsync(async () =>
+                {
+                    await Cargar();
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        try
+        {
+            habitaciones = await Api.GetAsync<List<HabitacionEstado>>("api/recepcion/habitaciones") ?? new();
+            error = null;
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private Task IniciarLimpieza(HabitacionEstado h) =>
+        Accion($"api/recepcion/habitaciones/{h.Id}/iniciar-limpieza", $"La habitación {h.Numero} pasó a LIMPIEZA.");
+
+    private Task TerminarLimpieza(HabitacionEstado h) =>
+        Accion($"api/recepcion/habitaciones/{h.Id}/terminar-limpieza", $"La habitación {h.Numero} quedó DISPONIBLE.");
+
+    private async Task Accion(string url, string mensaje)
+    {
+        cargando = true;
+        error = null;
+        exito = null;
+        try
+        {
+            await Api.PostJsonAsync<MensajeResponse>(url);
+            exito = mensaje;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private static string TextoRestante(DateTimeOffset fin)
+    {
+        var restante = fin - DateTimeOffset.UtcNow;
+        return restante <= TimeSpan.Zero
+            ? "Tiempo de preparación concluido: pasará a DISPONIBLE en breve."
+            : $"Lista aprox. a las {fin.ToLocalTime():HH:mm} (faltan {Math.Ceiling(restante.TotalMinutes)} min).";
+    }
+
+    public void Dispose()
+    {
+        cts.Cancel();
+        cts.Dispose();
+    }
+}

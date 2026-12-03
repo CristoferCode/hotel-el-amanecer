@@ -1,0 +1,109 @@
+@implements IAsyncDisposable
+@using HotelAmanecer.Components.Security
+@using Microsoft.AspNetCore.Components.Routing
+@inject JwtAuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+@*
+    Cierre de sesión por INACTIVIDAD.
+    Cada clic, tecla, scroll, cambio de página o llamada a la API reinicia el contador.
+    Si pasan Settings.SessionTimeoutSeconds sin actividad, la sesión se cierra y vuelve al login.
+    En el último minuto el reloj se pone en rojo para avisar al usuario.
+*@
+
+@if (AuthStateProvider.RemainingSessionTime is TimeSpan remaining)
+{
+    var porVencer = remaining.TotalSeconds <= 60;
+    <div class="session-clock @(porVencer ? "session-clock-alerta" : "")" role="status" aria-live="@(porVencer ? "polite" : "off")"
+         title="La sesión se cierra tras @(Settings.SessionTimeoutSeconds / 60) minutos sin actividad">
+        <svg class="session-clock-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+        </svg>
+        <span class="session-clock-label">@(porVencer ? "Inactivo, se cierra en" : "Sesión")</span>
+        <span class="session-clock-time">@FormatTime(remaining)</span>
+    </div>
+}
+
+@code {
+    private readonly CancellationTokenSource _cancellationTokenSource = new();
+    private DotNetObjectReference<SessionTimeoutMonitor>? _referencia;
+
+    protected override Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += AlNavegar;
+        _ = MonitorSessionAsync();
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        _referencia = DotNetObjectReference.Create(this);
+        try
+        {
+            await JS.InvokeVoidAsync("hotel.vigilarActividad", _referencia);
+        }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+    }
+
+    /// <summary>Lo llama hotel.js cuando el usuario mueve el mouse, escribe, hace clic o scroll.</summary>
+    [JSInvokable]
+    public void RegistrarActividad() => AuthStateProvider.RegistrarActividad();
+
+    private void AlNavegar(object? sender, LocationChangedEventArgs e) => AuthStateProvider.RegistrarActividad();
+
+    private async Task MonitorSessionAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        try
+        {
+            while (await timer.WaitForNextTickAsync(_cancellationTokenSource.Token))
+            {
+                await InvokeAsync(() =>
+                {
+                    if (AuthStateProvider.IsSessionExpired)
+                    {
+                        AuthStateProvider.ExpireSession();
+                    }
+
+                    StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // El componente se está eliminando; se detiene el monitor.
+        }
+    }
+
+    private static string FormatTime(TimeSpan remaining)
+    {
+        var totalSeconds = Math.Max(0, (int)Math.Ceiling(remaining.TotalSeconds));
+        var hours = totalSeconds / 3600;
+        var minutes = (totalSeconds % 3600) / 60;
+        var seconds = totalSeconds % 60;
+
+        return hours > 0
+            ? $"{hours:00}:{minutes:00}:{seconds:00}"
+            : $"{minutes:00}:{seconds:00}";
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Navigation.LocationChanged -= AlNavegar;
+        _cancellationTokenSource.Cancel();
+        _cancellationTokenSource.Dispose();
+        try
+        {
+            await JS.InvokeVoidAsync("hotel.dejarDeVigilar");
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException) { }
+        _referencia?.Dispose();
+    }
+}

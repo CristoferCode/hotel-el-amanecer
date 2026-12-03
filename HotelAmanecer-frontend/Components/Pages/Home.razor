@@ -1,0 +1,97 @@
+@page "/"
+@inject AuthService Auth
+
+<PageTitle>Inicio · Hotel Amanecer</PageTitle>
+
+<AuthorizeView>
+    <div class="page-header">
+        <div>
+            <h1>Hola, @(Auth.NombreMostrar ?? context.User.Identity?.Name)</h1>
+            <p>Bienvenido al sistema de reservas del Hotel Amanecer.</p>
+        </div>
+    </div>
+</AuthorizeView>
+
+<AuthorizeView Roles="@Roles.Admin">
+    <h2 class="h6 text-uppercase text-muted mb-3">Estado general del hotel</h2>
+    <div class="mb-4"><PanelResumen /></div>
+
+    <h2 class="h6 text-uppercase text-muted mb-3">Administración</h2>
+    <div class="tarjetas mb-4">
+        <a class="tarjeta" href="admin/habitaciones">
+            <h2>Habitaciones</h2>
+            <p>Registra habitaciones, capacidad, precio y estado.</p>
+        </a>
+        <a class="tarjeta" href="admin/reservas">
+            <h2>Reservas</h2>
+            <p>Consulta todas las reservas por código, cliente, fecha o estado.</p>
+        </a>
+        <a class="tarjeta" href="admin/pagos">
+            <h2>Pagos</h2>
+            <p>Supervisa los pagos realizados y su método.</p>
+        </a>
+        <a class="tarjeta" href="admin/usuarios">
+            <h2>Usuarios y roles</h2>
+            <p>Cambia perfiles, bloquea cuentas y revisa la actividad.</p>
+        </a>
+        <a class="tarjeta" href="admin/incidencias">
+            <h2>Incidencias</h2>
+            <p>Atiende y cierra los problemas reportados por recepción.</p>
+        </a>
+        <a class="tarjeta" href="recepcion/habitaciones">
+            <h2>Limpieza</h2>
+            <p>Cambia el estado de limpieza de las habitaciones.</p>
+        </a>
+        <a class="tarjeta" href="admin/reportes">
+            <h2>Reportes</h2>
+            <p>Reservas e ingresos por mes, ocupación y más.</p>
+        </a>
+        <a class="tarjeta" href="admin/promociones">
+            <h2>Promociones</h2>
+            <p>Cupones y descuentos por temporada o estancia.</p>
+        </a>
+    </div>
+</AuthorizeView>
+
+<AuthorizeView Roles="@Roles.Recepcionista">
+    <h2 class="h6 text-uppercase text-muted mb-3">Reporte del día</h2>
+    <div class="mb-4"><PanelDia /></div>
+
+    <h2 class="h6 text-uppercase text-muted mb-3">Recepción</h2>
+    <div class="tarjetas mb-4">
+        <a class="tarjeta" href="recepcion/llegada">
+            <h2>Llegada del huésped</h2>
+            <p>Escanea el QR, verifica el documento y registra el ingreso.</p>
+        </a>
+        <a class="tarjeta" href="recepcion/salida">
+            <h2>Salida del huésped</h2>
+            <p>Registra la salida y envía la habitación a limpieza.</p>
+        </a>
+        <a class="tarjeta" href="recepcion/habitaciones">
+            <h2>Estado de habitaciones</h2>
+            <p>Disponibles, ocupadas y en limpieza: inicia o termina la limpieza.</p>
+        </a>
+        <a class="tarjeta" href="recepcion/reservas">
+            <h2>Reservas en mostrador</h2>
+            <p>Reserva para clientes nuevos o registrados, cobra, cancela y asigna habitación.</p>
+        </a>
+        <a class="tarjeta" href="recepcion/incidencias">
+            <h2>Incidencias</h2>
+            <p>Reporta problemas de habitaciones o del sistema.</p>
+        </a>
+    </div>
+</AuthorizeView>
+
+<AuthorizeView Roles="@Roles.Cliente">
+    <h2 class="h6 text-uppercase text-muted mb-3">Mis estadías</h2>
+    <div class="tarjetas mb-4">
+        <a class="tarjeta" href="cliente/buscar">
+            <h2>Reservar habitación</h2>
+            <p>Busca disponibilidad por fechas y cantidad de huéspedes.</p>
+        </a>
+        <a class="tarjeta" href="cliente/mis-reservas">
+            <h2>Mis reservas</h2>
+            <p>Revisa tus reservas, paga y descarga tu comprobante.</p>
+        </a>
+    </div>
+</AuthorizeView>

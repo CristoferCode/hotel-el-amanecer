@@ -1,0 +1,10 @@
+{
+  "elHotelAmanecerApp": {
+    "EstadoUsuario": {
+      "null": "",
+      "ACTIVO": "ACTIVO",
+      "INACTIVO": "INACTIVO",
+      "BLOQUEADO": "BLOQUEADO"
+    }
+  }
+}

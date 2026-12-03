@@ -1,0 +1,209 @@
+@page "/recepcion/llegada"
+@attribute [RequiereRol(Roles.Recepcionista, Roles.Admin)]
+@inject ApiService Api
+
+@*
+    Flujo 1 del Recepcionista: llegada del huésped (check-in).
+    - Lista de reservas CONFIRMADAS por llegar, con buscador en vivo (DNI, nombre, celular...).
+    - O escanear el QR de la reserva.
+    Al elegir la reserva se valida el documento → reserva ACTIVA y habitación OCUPADA.
+*@
+
+<PageTitle>Llegada · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Llegada del huésped</h1>
+        <p>Busca la reserva en la lista o escanea su QR, verifica el documento y registra el ingreso.</p>
+    </div>
+    <button class="btn btn-outline-primary" @onclick="Cargar" disabled="@cargando">↻ Actualizar lista</button>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+@if (!string.IsNullOrEmpty(exito))
+{
+    <div class="alerta alerta-ok">@exito</div>
+}
+
+<div class="recepcion-grid">
+    <div class="panel">
+        <h2 class="h6 text-uppercase text-muted mb-2">Reservas por llegar (confirmadas)</h2>
+        <ListaReservas Reservas="llegadas" SeleccionadaId="reserva?.Id" AlElegir="Elegir" Marcar="entrada"
+                       Vacio="No hay reservas confirmadas pendientes de ingreso." />
+    </div>
+
+    <div>
+        <div class="panel mb-3">
+            <h2 class="h6 text-uppercase text-muted mb-2">Escanear QR</h2>
+            <LectorQr @ref="lector" CodigoLeido="BuscarPorCodigo" Ocupado="cargando" />
+        </div>
+
+        @if (reserva is not null)
+        {
+            <div class="panel">
+                <div class="d-flex justify-content-end mb-2">
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="Deseleccionar" disabled="@cargando">✕ Cancelar · buscar otra</button>
+                </div>
+                <ReservaDetalle Reserva="reserva" />
+                @if (!string.IsNullOrEmpty(reserva.Celular))
+                {
+                    <p class="small text-muted mt-2 mb-0">Celular: @reserva.Celular · Correo: @reserva.Correo</p>
+                }
+
+                @if (reserva.Estado == EstadoReserva.CONFIRMADA)
+                {
+                    <div class="validacion">
+                        <h2 class="h6">Validación de identidad</h2>
+                        <p class="small text-muted mb-2">
+                            Pide el documento al huésped (@reserva.TipoDocumento?.Replace('_', ' ')) y escribe su número.
+                            Debe coincidir con el titular de la reserva.
+                        </p>
+                        <div class="filtros mb-0">
+                            <div>
+                                <label class="form-label small">N.° de documento presentado</label>
+                                <input class="form-control" @bind="documento" @bind:event="oninput" placeholder="Ej. 45678912" />
+                            </div>
+                            <button class="btn btn-primary" @onclick="ConfirmarIngreso" disabled="@(cargando || string.IsNullOrWhiteSpace(documento))">
+                                Confirmar ingreso
+                            </button>
+                            @if (!string.IsNullOrWhiteSpace(documento))
+                            {
+                                @if (DocumentoCoincide)
+                                {
+                                    <span class="text-success fw-semibold">✔ El documento coincide</span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger fw-semibold">✘ No coincide con la reserva</span>
+                                }
+                            }
+                        </div>
+                    </div>
+                }
+                else if (reserva.Estado == EstadoReserva.ACTIVA && ingresoRegistrado)
+                {
+                    <div class="alerta alerta-ok mt-3 mb-0">
+                        Ingreso registrado. Reserva <strong>ACTIVA</strong> · habitación @reserva.Habitacion <strong>OCUPADA</strong>.
+                        Entrega la llave al huésped.
+                    </div>
+                }
+                else
+                {
+                    <div class="alerta alerta-error mt-3 mb-0">@MotivoNoIngreso(reserva.Estado)</div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="panel"><p class="vacio mb-0">Selecciona una reserva de la lista o escanea su QR.</p></div>
+        }
+    </div>
+</div>
+
+@code {
+    private LectorQr? lector;
+    private List<ReservaResumen>? llegadas;
+    private ReservaResumen? reserva;
+    private string documento = string.Empty;
+    private bool ingresoRegistrado;
+    private bool cargando;
+    private string? error;
+    private string? exito;
+
+    private bool DocumentoCoincide =>
+        reserva?.NumeroDocumento is string numero &&
+        string.Equals(numero, documento.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    protected override Task OnInitializedAsync() => Cargar();
+
+    private async Task Cargar()
+    {
+        try
+        {
+            llegadas = await Api.GetAsync<List<ReservaResumen>>("api/recepcion/llegadas") ?? new();
+        }
+        catch (ApiException ex)
+        {
+            llegadas ??= new();
+            error = ex.Message;
+        }
+    }
+
+    /// <summary>Quita la reserva elegida para buscar o escanear otra.</summary>
+    private void Deseleccionar()
+    {
+        reserva = null;
+        documento = string.Empty;
+        ingresoRegistrado = false;
+        error = null;
+        exito = null;
+        lector?.Limpiar();
+    }
+
+    private void Elegir(ReservaResumen r)
+    {
+        reserva = r;
+        documento = string.Empty;
+        ingresoRegistrado = false;
+        error = null;
+        exito = null;
+    }
+
+    private async Task BuscarPorCodigo(string codigo)
+    {
+        cargando = true;
+        error = null;
+        exito = null;
+        reserva = null;
+        documento = string.Empty;
+        ingresoRegistrado = false;
+        try
+        {
+            reserva = await Api.GetAsync<ReservaResumen>($"api/recepcion/reservas/{Uri.EscapeDataString(codigo)}");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task ConfirmarIngreso()
+    {
+        if (reserva is null) return;
+        cargando = true;
+        error = null;
+        try
+        {
+            reserva = await Api.PostJsonAsync<ReservaResumen>("api/recepcion/check-in",
+                new CheckInRequest { CodigoReserva = reserva.CodigoReserva, NumeroDocumento = documento.Trim() });
+            ingresoRegistrado = true;
+            exito = $"Bienvenido(a) {reserva?.Cliente}. Ingreso registrado correctamente.";
+            lector?.Limpiar();
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private static string MotivoNoIngreso(EstadoReserva estado) => estado switch
+    {
+        EstadoReserva.PENDIENTE_PAGO => "La reserva aún no está pagada (PENDIENTE PAGO). El cliente debe realizar el pago antes de ingresar.",
+        EstadoReserva.ACTIVA => "El huésped ya registró su ingreso (reserva ACTIVA).",
+        EstadoReserva.CERRADA => "Esta reserva ya está CERRADA: el huésped registró su salida.",
+        EstadoReserva.CANCELADA => "Esta reserva fue CANCELADA.",
+        _ => "La reserva no está en estado CONFIRMADA."
+    };
+}

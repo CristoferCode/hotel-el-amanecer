@@ -1,0 +1,37 @@
+{
+  "elHotelAmanecerApp": {
+    "pago": {
+      "home": {
+        "title": "Pagos",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Pago",
+        "createOrEditLabel": "Crear o editar Pago",
+        "notFound": "Ningún Pagos encontrado"
+      },
+      "created": "Un nuevo Pago ha sido creado con el identificador {{ param }}",
+      "updated": "Un Pago ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Pago ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Pago {{ id }}?"
+      },
+      "detail": {
+        "title": "Pago"
+      },
+      "id": "ID",
+      "codigoPago": "Codigo Pago",
+      "monto": "Monto",
+      "metodoPago": "Metodo Pago",
+      "estadoPago": "Estado Pago",
+      "numeroOperacion": "Numero Operacion",
+      "fechaPago": "Fecha Pago",
+      "usuarioCreacion": "Usuario Creacion",
+      "fechaCreacion": "Fecha Creacion",
+      "usuarioModificacion": "Usuario Modificacion",
+      "fechaModificacion": "Fecha Modificacion",
+      "reserva": "Reserva",
+      "help": {
+        "numeroOperacion": "N° de operación de Yape / Plin / transferencia / voucher de tarjeta"
+      }
+    }
+  }
+}

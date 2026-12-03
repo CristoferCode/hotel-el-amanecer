@@ -1,0 +1,54 @@
+@inject ApiService Api
+
+@* Flujo 1 del Administrador: estado general del hotel (/api/admin/hotel/dashboard). *@
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+else if (datos is null)
+{
+    <p class="vacio">Cargando indicadores...</p>
+}
+else
+{
+    <div class="stats">
+        <div class="stat"><span>Total de reservas</span><strong>@datos.TotalReservas</strong></div>
+        <div class="stat stat-azul"><span>Reservas activas</span><strong>@datos.ReservasActivas</strong></div>
+        <div class="stat"><span>Confirmadas</span><strong>@datos.ReservasConfirmadas</strong></div>
+        <div class="stat stat-ambar"><span>Pendientes de pago</span><strong>@datos.ReservasPendientesPago</strong></div>
+        <div class="stat"><span>Reservas cerradas</span><strong>@datos.ReservasCerradas</strong></div>
+        <div class="stat stat-rojo"><span>Reservas canceladas</span><strong>@datos.ReservasCanceladas</strong></div>
+        <div class="stat stat-verde"><span>Habitaciones disponibles</span><strong>@datos.HabitacionesDisponibles</strong></div>
+        <div class="stat stat-azul"><span>Habitaciones ocupadas</span><strong>@datos.HabitacionesOcupadas</strong></div>
+        <div class="stat stat-ambar"><span>Habitaciones en limpieza</span><strong>@datos.HabitacionesLimpieza</strong></div>
+        <div class="stat"><span>Ocupación actual</span><strong>@datos.PorcentajeOcupacion.ToString("0.#")%</strong></div>
+        <div class="stat stat-destacado"><span>Ingresos obtenidos</span><strong>S/ @datos.Ingresos.ToString("N2")</strong></div>
+    </div>
+}
+
+@code {
+    /// <summary>Si se pasa, no consulta el backend (lo usa Reportes, que ya trae el resumen).</summary>
+    [Parameter] public Dashboard? Datos { get; set; }
+
+    private Dashboard? datos;
+    private string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Datos is not null)
+        {
+            datos = Datos;
+            return;
+        }
+
+        try
+        {
+            datos = await Api.GetAsync<Dashboard>("api/admin/hotel/dashboard");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

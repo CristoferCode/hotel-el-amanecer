@@ -1,0 +1,54 @@
+{
+  "annotations": {
+    "changelogDate": "20261124052419"
+  },
+  "applications": ["*"],
+  "fields": [
+    {
+      "fieldName": "codigoPais",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "numeroTelefono",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "usuarioCreacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaCreacion",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioModificacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaModificacion",
+      "fieldType": "Instant"
+    }
+  ],
+  "name": "TelefonoPersona",
+  "relationships": [
+    {
+      "otherEntityName": "usuarioTemporal",
+      "otherEntityRelationshipName": "telefonoPersona",
+      "relationshipName": "usuarioTemporal",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityField": "correo",
+      "otherEntityName": "usuario",
+      "otherEntityRelationshipName": "telefonoPersona",
+      "relationshipName": "usuario",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

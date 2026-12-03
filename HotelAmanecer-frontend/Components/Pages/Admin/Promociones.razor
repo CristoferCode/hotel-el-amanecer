@@ -1,0 +1,309 @@
+@page "/admin/promociones"
+@attribute [RequiereRol(Roles.Admin)]
+@inject ApiService Api
+
+@*
+    CRUD de Promoción contra JHipster (/api/promocions).
+    El cliente escribe el código al reservar y el backend valida vigencia, mínimo de noches y de huéspedes.
+*@
+
+<PageTitle>Promociones · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Promociones</h1>
+        <p>Cupones y descuentos que los clientes pueden aplicar al reservar.</p>
+    </div>
+    @if (edicion is null)
+    {
+        <button class="btn btn-primary" @onclick="Nueva">+ Nueva promoción</button>
+    }
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+@if (!string.IsNullOrEmpty(exito))
+{
+    <div class="alerta alerta-ok">@exito</div>
+}
+
+@if (edicion is not null)
+{
+    <div class="panel mb-3">
+        <h2 class="h5 mb-3">@(edicion.Id is null ? "Nueva promoción" : $"Editar {edicion.CodigoPromocion}")</h2>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Código</label>
+                <input class="form-control text-uppercase" @bind="edicion.CodigoPromocion" placeholder="Ej. VERANO20" maxlength="30" />
+            </div>
+            <div class="col-md-5">
+                <label class="form-label">Descripción</label>
+                <input class="form-control" @bind="edicion.Descripcion" maxlength="255" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Categoría</label>
+                <select class="form-select" @bind="edicion.Categoria">
+                    @foreach (var c in Enum.GetValues<CategoriaPromocion>())
+                    {
+                        <option value="@c">@c.ToString().Replace('_', ' ')</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Tipo de descuento</label>
+                <select class="form-select" @bind="edicion.TipoDescuento">
+                    <option value="@TipoDescuento.PORCENTAJE">Porcentaje (%)</option>
+                    <option value="@TipoDescuento.MONTO_FIJO">Monto fijo (S/)</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Valor</label>
+                <input type="number" class="form-control" @bind="edicion.ValorDescuento" step="0.01" min="0" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Mínimo de noches</label>
+                <input type="number" class="form-control" @bind="edicion.MinNoches" min="1" placeholder="Opcional" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Mínimo de huéspedes</label>
+                <input type="number" class="form-control" @bind="edicion.MinHuespedes" min="1" placeholder="Opcional" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Válida desde</label>
+                <input type="date" class="form-control" @bind="edicion.FechaInicio" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Válida hasta</label>
+                <input type="date" class="form-control" @bind="edicion.FechaFin" />
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="promo-activa" @bind="edicion.Activo" />
+                    <label class="form-check-label" for="promo-activa">Activa</label>
+                </div>
+            </div>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+            <button class="btn btn-primary" @onclick="Guardar" disabled="@guardando">@(guardando ? "Guardando..." : "Guardar")</button>
+            <button class="btn btn-outline-secondary" @onclick="() => edicion = null" disabled="@guardando">Cancelar</button>
+        </div>
+    </div>
+}
+
+<div class="panel">
+    @if (cargando)
+    {
+        <p class="vacio">Cargando promociones...</p>
+    }
+    else if (pagina.Items.Count == 0)
+    {
+        <p class="vacio">No hay promociones registradas.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table tabla-hotel">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Descripción</th>
+                        <th>Categoría</th>
+                        <th class="text-num">Descuento</th>
+                        <th>Condiciones</th>
+                        <th>Vigencia</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in pagina.Items)
+                    {
+                        <tr>
+                            <td><strong>@p.CodigoPromocion</strong></td>
+                            <td>@p.Descripcion</td>
+                            <td>@p.Categoria.ToString().Replace('_', ' ')</td>
+                            <td class="text-num">@(p.TipoDescuento == TipoDescuento.PORCENTAJE ? $"{p.ValorDescuento:0.##}%" : $"S/ {p.ValorDescuento:N2}")</td>
+                            <td class="small">@Condiciones(p)</td>
+                            <td class="small">@p.FechaInicio.ToString("dd/MM/yyyy") – @p.FechaFin.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <span class="estado @(p.Activo ? "estado-CONFIRMADA" : "estado-CERRADA")">@(p.Activo ? "Activa" : "Inactiva")</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (confirmarEliminarId == p.Id)
+                                {
+                                    <span class="me-2 small">¿Eliminar?</span>
+                                    <button class="btn btn-sm btn-danger" @onclick="() => Eliminar(p)">Sí</button>
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => confirmarEliminarId = null">No</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-outline-primary" @onclick="() => Editar(p)">Editar</button>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => confirmarEliminarId = p.Id">Eliminar</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <Paginacion Pagina="paginaActual" Tamano="TamanoPagina" Total="pagina.Total" PaginaCambiada="IrAPagina" />
+    }
+</div>
+
+@code {
+    private const string Recurso = "api/promocions";
+    private const int TamanoPagina = 10;
+
+    private PaginaResultado<Promocion> pagina = new();
+    private int paginaActual;
+    private Promocion? edicion;
+    private long? confirmarEliminarId;
+    private bool cargando = true;
+    private bool guardando;
+    private string? error;
+    private string? exito;
+
+    protected override Task OnInitializedAsync() => Cargar();
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        try
+        {
+            pagina = await Api.GetPageAsync<Promocion>(Recurso, null, paginaActual, TamanoPagina, "fechaFin,desc");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+            pagina = new();
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private Task IrAPagina(int nueva)
+    {
+        paginaActual = nueva;
+        return Cargar();
+    }
+
+    private void Nueva()
+    {
+        exito = null;
+        error = null;
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+        edicion = new Promocion
+        {
+            Categoria = CategoriaPromocion.GENERAL_CUPON,
+            TipoDescuento = TipoDescuento.PORCENTAJE,
+            FechaInicio = hoy,
+            FechaFin = hoy.AddMonths(3),
+            Activo = true
+        };
+    }
+
+    private void Editar(Promocion p)
+    {
+        exito = null;
+        error = null;
+        edicion = new Promocion
+        {
+            Id = p.Id,
+            CodigoPromocion = p.CodigoPromocion,
+            Descripcion = p.Descripcion,
+            Categoria = p.Categoria,
+            TipoDescuento = p.TipoDescuento,
+            ValorDescuento = p.ValorDescuento,
+            MinNoches = p.MinNoches,
+            MinHuespedes = p.MinHuespedes,
+            FechaInicio = p.FechaInicio,
+            FechaFin = p.FechaFin,
+            Activo = p.Activo,
+            UsuarioCreacion = p.UsuarioCreacion,
+            FechaCreacion = p.FechaCreacion
+        };
+    }
+
+    private async Task Guardar()
+    {
+        if (edicion is null) return;
+
+        var problema = Validar(edicion);
+        if (problema is not null)
+        {
+            error = problema;
+            return;
+        }
+
+        guardando = true;
+        error = null;
+        try
+        {
+            edicion.CodigoPromocion = edicion.CodigoPromocion.Trim().ToUpperInvariant();
+            if (edicion.Id is null)
+            {
+                edicion.FechaCreacion = DateTimeOffset.UtcNow;
+                await Api.PostAsync(Recurso, edicion);
+                exito = $"Promoción {edicion.CodigoPromocion} creada.";
+            }
+            else
+            {
+                edicion.FechaModificacion = DateTimeOffset.UtcNow;
+                await Api.PutAsync($"{Recurso}/{edicion.Id}", edicion);
+                exito = $"Promoción {edicion.CodigoPromocion} actualizada.";
+            }
+            edicion = null;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private async Task Eliminar(Promocion p)
+    {
+        error = null;
+        try
+        {
+            await Api.DeleteAsync($"{Recurso}/{p.Id}");
+            exito = $"Promoción {p.CodigoPromocion} eliminada.";
+            confirmarEliminarId = null;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.StatusCode == System.Net.HttpStatusCode.InternalServerError
+                ? "No se puede eliminar: la promoción ya fue usada en reservas. Desactívala en su lugar."
+                : ex.Message;
+        }
+    }
+
+    private static string? Validar(Promocion p)
+    {
+        if (string.IsNullOrWhiteSpace(p.CodigoPromocion)) return "Ingresa el código de la promoción.";
+        if (string.IsNullOrWhiteSpace(p.Descripcion)) return "Ingresa la descripción.";
+        if (p.ValorDescuento <= 0) return "El valor del descuento debe ser mayor a 0.";
+        if (p.TipoDescuento == TipoDescuento.PORCENTAJE && p.ValorDescuento > 100) return "El porcentaje no puede ser mayor a 100.";
+        if (p.MinNoches is < 1) return "El mínimo de noches debe ser 1 o más.";
+        if (p.MinHuespedes is < 1) return "El mínimo de huéspedes debe ser 1 o más.";
+        if (p.FechaFin < p.FechaInicio) return "La fecha final debe ser igual o posterior a la inicial.";
+        return null;
+    }
+
+    private static string Condiciones(Promocion p)
+    {
+        var partes = new List<string>();
+        if (p.MinNoches is int n) partes.Add($"mín. {n} noche(s)");
+        if (p.MinHuespedes is int h) partes.Add($"mín. {h} huésped(es)");
+        return partes.Count == 0 ? "Sin condiciones" : string.Join(" · ", partes);
+    }
+}

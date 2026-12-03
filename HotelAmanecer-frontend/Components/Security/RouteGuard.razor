@@ -1,0 +1,76 @@
+@using System.Reflection
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.Routing
+
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+
+@*
+    Protege todas las rutas:
+    1. Sin sesión → redirige a /login.
+    2. Con sesión, si la página tiene [RequiereRol(...)] y el usuario
+       no tiene ninguno de esos perfiles → muestra "Acceso denegado".
+*@
+
+@if (isLoading)
+{
+    <p>Verificando acceso...</p>
+}
+else if (isPublicPage || (isAuthenticated && hasRequiredRole))
+{
+    <RouteView RouteData="@RouteData"
+               DefaultLayout="@typeof(Layout.MainLayout)" />
+}
+else if (isAuthenticated)
+{
+    <LayoutView Layout="@typeof(Layout.MainLayout)">
+        <div class="acceso-denegado">
+            <h1>Acceso denegado</h1>
+            <p>Tu perfil no tiene permiso para ver esta página.</p>
+            <a class="btn btn-primary" href="">Volver al inicio</a>
+        </div>
+    </LayoutView>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RouteData RouteData { get; set; } = default!;
+
+    private bool isLoading = true;
+    private bool isAuthenticated;
+    private bool isPublicPage;
+    private bool hasRequiredRole;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+
+        isPublicPage = RouteData.PageType.GetCustomAttribute<AllowAnonymousAttribute>() is not null;
+
+        if (isPublicPage)
+        {
+            isLoading = false;
+            return;
+        }
+
+        var state = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = state.User;
+
+        isAuthenticated = user.Identity?.IsAuthenticated == true;
+        hasRequiredRole = TieneRolRequerido(user);
+
+        isLoading = false;
+
+        if (!isAuthenticated)
+        {
+            Navigation.NavigateTo("/login");
+        }
+    }
+
+    private bool TieneRolRequerido(System.Security.Claims.ClaimsPrincipal user)
+    {
+        var requeridos = RouteData.PageType.GetCustomAttribute<RequiereRolAttribute>()?.Roles;
+
+        return requeridos is null || requeridos.Length == 0 || requeridos.Any(user.IsInRole);
+    }
+}

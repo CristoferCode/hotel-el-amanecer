@@ -1,0 +1,88 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (pago(); as pagoRef) {
+      <div>
+        <h2 data-cy="pagoDetailsHeading"><span jhiTranslate="elHotelAmanecerApp.pago.detail.title">Pago</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ pagoRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.codigoPago">Codigo Pago</span></dt>
+          <dd>
+            <span>{{ pagoRef.codigoPago }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.monto">Monto</span></dt>
+          <dd>
+            <span>{{ pagoRef.monto }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.metodoPago">Metodo Pago</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.MetodoPago.' + (pagoRef.metodoPago ?? 'null')">{{
+              { null: '', TARJETA: 'TARJETA', YAPE: 'YAPE', PLIN: 'PLIN', TRANSFERENCIA: 'TRANSFERENCIA' }[pagoRef.metodoPago ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.estadoPago">Estado Pago</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.EstadoPago.' + (pagoRef.estadoPago ?? 'null')">{{
+              { null: '', PENDIENTE: 'PENDIENTE', EXITOSO: 'EXITOSO', FALLIDO: 'FALLIDO' }[pagoRef.estadoPago ?? 'null']
+            }}</span>
+          </dd>
+          <dt>
+            <span
+              [ngbTooltip]="'elHotelAmanecerApp.pago.help.numeroOperacion' | translate"
+              jhiTranslate="elHotelAmanecerApp.pago.numeroOperacion"
+              >Numero Operacion</span
+            >
+          </dt>
+          <dd>
+            <span>{{ pagoRef.numeroOperacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.fechaPago">Fecha Pago</span></dt>
+          <dd>
+            <span>{{ pagoRef.fechaPago | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ pagoRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ pagoRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ pagoRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ pagoRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.pago.reserva">Reserva</span></dt>
+          <dd>
+            @if (pago()!.reserva) {
+              <div>
+                <a [routerLink]="['/reserva', pago()!.reserva?.id, 'view']">{{ pagoRef.reserva?.codigoReserva }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/pago', pagoRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

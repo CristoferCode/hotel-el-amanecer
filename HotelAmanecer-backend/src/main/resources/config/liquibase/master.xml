@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <property name="now" value="now()" dbms="h2"/>
+    <property name="floatType" value="float4" dbms="h2"/>
+    <property name="uuidType" value="uuid" dbms="h2"/>
+    <property name="datetimeType" value="datetime(6)" dbms="h2"/>
+    <property name="timeType" value="time(6)" dbms="h2"/>
+    <property name="clobType" value="clob" dbms="h2"/>
+    <property name="blobType" value="blob" dbms="h2"/>
+    <property name="now" value="sysdate" dbms="oracle"/>
+    <property name="floatType" value="float" dbms="oracle"/>
+    <property name="clobType" value="clob" dbms="oracle"/>
+    <property name="blobType" value="blob" dbms="oracle"/>
+    <property name="uuidType" value="uuid" dbms="oracle"/>
+    <property name="datetimeType" value="datetime" dbms="oracle"/>
+    <property name="timeType" value="time" dbms="oracle"/>
+
+    <include file="config/liquibase/changelog/00000000000000_initial_schema.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052415_added_entity_CorreoValidacion.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052416_added_entity_UsuarioTemporal.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052417_added_entity_Usuario.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052418_added_entity_DocumentoPersona.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052419_added_entity_TelefonoPersona.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052420_added_entity_ReporteIncidencia.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052421_added_entity_Habitacion.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052422_added_entity_Promocion.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052423_added_entity_Reserva.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052424_added_entity_Pago.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052425_added_entity_Comprobante.xml" relativeToChangelogFile="false"/>
+    <!-- jhipster-needle-liquibase-add-changelog - JHipster will add liquibase changelogs here -->
+    <include file="config/liquibase/changelog/20261124052416_added_entity_constraints_UsuarioTemporal.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052417_added_entity_constraints_Usuario.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052418_added_entity_constraints_DocumentoPersona.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052419_added_entity_constraints_TelefonoPersona.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052420_added_entity_constraints_ReporteIncidencia.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052423_added_entity_constraints_Reserva.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052424_added_entity_constraints_Pago.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124052425_added_entity_constraints_Comprobante.xml" relativeToChangelogFile="false"/>
+    <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
+    <include file="config/liquibase/changelog/20261124120000_datos_iniciales_hotel.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261124130000_restricciones_check.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261127100000_cambio_habitacion_incidencia.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261129100000_ck_reserva_estado.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261201100000_datos_demostracion.xml" relativeToChangelogFile="false"/>
+    <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
+</databaseChangeLog>

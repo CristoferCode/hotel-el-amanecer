@@ -1,0 +1,147 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (reserva(); as reservaRef) {
+      <div>
+        <h2 data-cy="reservaDetailsHeading"><span jhiTranslate="elHotelAmanecerApp.reserva.detail.title">Reserva</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ reservaRef.id }}</span>
+          </dd>
+          <dt>
+            <span
+              [ngbTooltip]="'elHotelAmanecerApp.reserva.help.codigoReserva' | translate"
+              jhiTranslate="elHotelAmanecerApp.reserva.codigoReserva"
+              >Codigo Reserva</span
+            >
+          </dt>
+          <dd>
+            <span>{{ reservaRef.codigoReserva }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.fechaEntrada">Fecha Entrada</span></dt>
+          <dd>
+            <span>{{ reservaRef.fechaEntrada | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.horaEntrada">Hora Entrada</span></dt>
+          <dd>
+            <span>{{ reservaRef.horaEntrada }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.fechaSalida">Fecha Salida</span></dt>
+          <dd>
+            <span>{{ reservaRef.fechaSalida | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.horaSalida">Hora Salida</span></dt>
+          <dd>
+            <span>{{ reservaRef.horaSalida }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.cantidadHuespedes">Cantidad Huespedes</span></dt>
+          <dd>
+            <span>{{ reservaRef.cantidadHuespedes }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.cantidadNoches">Cantidad Noches</span></dt>
+          <dd>
+            <span>{{ reservaRef.cantidadNoches }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.descuentoAplicado">Descuento Aplicado</span></dt>
+          <dd>
+            <span>{{ reservaRef.descuentoAplicado }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.importeTotal">Importe Total</span></dt>
+          <dd>
+            <span>{{ reservaRef.importeTotal }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.estado">Estado</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.EstadoReserva.' + (reservaRef.estado ?? 'null')">{{
+              {
+                null: '',
+                PENDIENTE_PAGO: 'PENDIENTE_PAGO',
+                CONFIRMADA: 'CONFIRMADA',
+                ACTIVA: 'ACTIVA',
+                CERRADA: 'CERRADA',
+                CANCELADA: 'CANCELADA',
+              }[reservaRef.estado ?? 'null']
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.fechaHoraCheckIn">Fecha Hora Check In</span></dt>
+          <dd>
+            <span>{{ reservaRef.fechaHoraCheckIn | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.fechaHoraCheckOut">Fecha Hora Check Out</span></dt>
+          <dd>
+            <span>{{ reservaRef.fechaHoraCheckOut | formatMediumDatetime }}</span>
+          </dd>
+          <dt>
+            <span
+              [ngbTooltip]="'elHotelAmanecerApp.reserva.help.recordatorio2DiasEnviado' | translate"
+              jhiTranslate="elHotelAmanecerApp.reserva.recordatorio2DiasEnviado"
+              >Recordatorio 2 Dias Enviado</span
+            >
+          </dt>
+          <dd>
+            <span>{{ reservaRef.recordatorio2DiasEnviado }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.recordatorio1DiaEnviado">Recordatorio 1 Dia Enviado</span></dt>
+          <dd>
+            <span>{{ reservaRef.recordatorio1DiaEnviado }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ reservaRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ reservaRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ reservaRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ reservaRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.usuario">Usuario</span></dt>
+          <dd>
+            @if (reserva()!.usuario) {
+              <div>
+                <a [routerLink]="['/usuario', reserva()!.usuario?.id, 'view']">{{ reservaRef.usuario?.correo }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.habitacion">Habitacion</span></dt>
+          <dd>
+            @if (reserva()!.habitacion) {
+              <div>
+                <a [routerLink]="['/habitacion', reserva()!.habitacion?.id, 'view']">{{ reservaRef.habitacion?.numero }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reserva.promocion">Promocion</span></dt>
+          <dd>
+            @if (reserva()!.promocion) {
+              <div>
+                <a [routerLink]="['/promocion', reserva()!.promocion?.id, 'view']">{{ reservaRef.promocion?.codigoPromocion }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/reserva', reservaRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

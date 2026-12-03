@@ -1,0 +1,311 @@
+@using System.Text.RegularExpressions
+@inject ApiService Api
+
+@*
+    Formulario de datos de una cuenta con validación EN VIVO (se actualiza con cada tecla):
+    - Nombres y apellidos: solo letras.
+    - Documento: solo números y la cantidad exacta de dígitos según el tipo (DNI 8, CE 9, Pasaporte 9).
+      Si se escribe una letra, se avisa y no se acepta.
+    - Correo con dominio completo · celular de 9 dígitos que empieza con 9.
+    - Contraseña: 6+ caracteres con letra, número y carácter especial (con ojito).
+    - Aviso inmediato si el correo, documento o celular ya están registrados (GET /api/registro/disponibilidad).
+    Lo usan: Crear cuenta (cliente), Nuevo usuario (administrador) y Cliente nuevo en mostrador (recepción).
+*@
+
+<form class="formulario-cuenta" @onsubmit="Enviar" @onsubmit:preventDefault novalidate>
+    <div class="row g-2">
+        <div class="col-sm-6">
+            <label class="form-label">Nombres</label>
+            <input class="form-control @Clase(Campo.Nombres)" value="@Datos.Nombres" maxlength="80" autocomplete="given-name"
+                   @oninput="e => Escribir(Campo.Nombres, e)" disabled="@Ocupado" />
+            <Mensaje Texto="@Error(Campo.Nombres)" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label">Apellidos</label>
+            <input class="form-control @Clase(Campo.Apellidos)" value="@Datos.Apellidos" maxlength="80" autocomplete="family-name"
+                   @oninput="e => Escribir(Campo.Apellidos, e)" disabled="@Ocupado" />
+            <Mensaje Texto="@Error(Campo.Apellidos)" />
+        </div>
+
+        <div class="col-sm-5">
+            <label class="form-label">Tipo de documento</label>
+            <select class="form-select" value="@Datos.TipoDocumento" @onchange="CambiarTipo" disabled="@Ocupado">
+                <option value="@TipoDocumento.DNI">DNI (8 dígitos)</option>
+                <option value="@TipoDocumento.CARNET_EXTRANJERIA">Carné de extranjería (9)</option>
+                <option value="@TipoDocumento.PASAPORTE">Pasaporte (9 dígitos)</option>
+            </select>
+        </div>
+        <div class="col-sm-7">
+            <label class="form-label">Número de documento</label>
+            <input class="form-control @Clase(Campo.Documento)" value="@Datos.NumeroDocumento" inputmode="numeric"
+                   placeholder="@($"{Digitos} dígitos, solo números")"
+                   @oninput="e => Escribir(Campo.Documento, e)" disabled="@Ocupado" />
+            <div class="small text-muted">@Datos.NumeroDocumento.Length / @Digitos dígitos</div>
+            <Mensaje Texto="@Error(Campo.Documento)" />
+            @if (Error(Campo.Documento) is null && disponibilidad.DocumentoRegistrado)
+            {
+                <div class="validation-message">Este documento ya está registrado en otra cuenta.</div>
+            }
+        </div>
+
+        <div class="col-sm-7">
+            <label class="form-label">Correo electrónico</label>
+            <input type="email" class="form-control @Clase(Campo.Correo)" value="@Datos.Correo" maxlength="50" autocomplete="email"
+                   placeholder="nombre@gmail.com" @oninput="e => Escribir(Campo.Correo, e)" disabled="@Ocupado" />
+            <Mensaje Texto="@Error(Campo.Correo)" />
+            @if (Error(Campo.Correo) is null && disponibilidad.CorreoRegistrado)
+            {
+                <div class="validation-message">Este correo ya existe. @if (EsRegistroPublico) { <a href="login">Inicia sesión</a> <span>o</span> <a href="recuperar">recupera tu contraseña</a><span>.</span> }</div>
+            }
+        </div>
+        <div class="col-sm-5">
+            <label class="form-label">Celular</label>
+            <div class="input-group">
+                <span class="input-group-text">+51</span>
+                <input class="form-control @Clase(Campo.Celular)" value="@Datos.Celular" inputmode="numeric"
+                       placeholder="9XXXXXXXX" autocomplete="tel-national" @oninput="e => Escribir(Campo.Celular, e)" disabled="@Ocupado" />
+            </div>
+            <Mensaje Texto="@Error(Campo.Celular)" />
+            @if (Error(Campo.Celular) is null && disponibilidad.CelularRegistrado)
+            {
+                <div class="validation-message">Este celular ya está registrado en otra cuenta.</div>
+            }
+        </div>
+
+        @if (ConPassword)
+        {
+            <div class="col-sm-6">
+                <label class="form-label">Contraseña @(PasswordOpcional ? "(opcional)" : "")</label>
+                <div class="input-group">
+                    <input type="@(verPassword ? "text" : "password")" class="form-control @Clase(Campo.Password)" value="@Datos.Password"
+                           maxlength="100" autocomplete="new-password" @oninput="e => Escribir(Campo.Password, e)" disabled="@Ocupado"
+                           placeholder="@(PasswordOpcional ? "Vacío = se genera una temporal" : "")" />
+                    <button type="button" class="btn btn-outline-secondary btn-ojo" @onclick="() => verPassword = !verPassword"
+                            title="@(verPassword ? "Ocultar" : "Mostrar") contraseña" aria-label="Mostrar u ocultar contraseña">@(verPassword ? "🙈" : "👁")</button>
+                </div>
+                <Mensaje Texto="@Error(Campo.Password)" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label">Confirmar contraseña</label>
+                <div class="input-group">
+                    <input type="@(verConfirmar ? "text" : "password")" class="form-control @Clase(Campo.Confirmar)" value="@confirmar"
+                           maxlength="100" autocomplete="new-password" @oninput="e => Escribir(Campo.Confirmar, e)" disabled="@Ocupado" />
+                    <button type="button" class="btn btn-outline-secondary btn-ojo" @onclick="() => verConfirmar = !verConfirmar"
+                            title="@(verConfirmar ? "Ocultar" : "Mostrar") contraseña" aria-label="Mostrar u ocultar contraseña">@(verConfirmar ? "🙈" : "👁")</button>
+                </div>
+                <Mensaje Texto="@Error(Campo.Confirmar)" />
+            </div>
+            @if (!PasswordOpcional || Datos.Password.Length > 0)
+            {
+                <div class="col-12">
+                    <ul class="reglas-password">
+                        <li class="@(Datos.Password.Length >= 6 ? "ok" : "")">Mínimo 6 caracteres</li>
+                        <li class="@(Datos.Password.Any(char.IsLetter) ? "ok" : "")">Una letra</li>
+                        <li class="@(Datos.Password.Any(char.IsDigit) ? "ok" : "")">Un número</li>
+                        <li class="@(Datos.Password.Any(c => !char.IsLetterOrDigit(c)) ? "ok" : "")">Un carácter especial (!@@#$%...)</li>
+                        <li class="@(Datos.Password.Length > 0 && Datos.Password == confirmar ? "ok" : "")">Las contraseñas coinciden</li>
+                    </ul>
+                </div>
+            }
+        }
+
+        @ChildContent
+    </div>
+
+    @if (intentoEnviar && !EsValido)
+    {
+        <div class="alerta alerta-error mt-3 mb-0">Revisa los campos marcados en rojo.</div>
+    }
+
+    <button class="@ClaseBoton mt-3" type="submit" disabled="@(Ocupado || verificando)">
+        @(Ocupado ? "Guardando..." : TextoBoton)
+    </button>
+</form>
+
+@code {
+    public enum Campo { Nombres, Apellidos, Documento, Correo, Celular, Password, Confirmar }
+
+    /// <summary>Datos del formulario (se envían tal cual al backend).</summary>
+    [Parameter] public RegistroRequest Datos { get; set; } = new();
+    [Parameter] public bool ConPassword { get; set; } = true;
+    [Parameter] public bool PasswordOpcional { get; set; }
+    [Parameter] public bool EsRegistroPublico { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter] public string TextoBoton { get; set; } = "Guardar";
+    [Parameter] public string ClaseBoton { get; set; } = "btn btn-primary";
+    [Parameter] public EventCallback OnGuardar { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private static readonly Regex RNombre = new(RegistroRequest.RegexNombre);
+    private static readonly Regex RCorreo = new(RegistroRequest.RegexCorreo);
+    private static readonly Regex RPassword = new(RegistroRequest.RegexPassword);
+
+    private readonly HashSet<Campo> tocados = new();
+    private DisponibilidadRegistro disponibilidad = new();
+    private string confirmar = string.Empty;
+    private bool verPassword;
+    private bool verConfirmar;
+    private bool verificando;
+    private bool intentoEnviar;
+
+    private int Digitos => RegistroRequest.DigitosDe(Datos.TipoDocumento);
+    private string NombreDoc => RegistroRequest.NombreDe(Datos.TipoDocumento);
+
+    private bool HayDuplicados => disponibilidad.CorreoRegistrado || disponibilidad.DocumentoRegistrado || disponibilidad.CelularRegistrado;
+
+    public bool EsValido => Enum.GetValues<Campo>().All(c => Validar(c) is null) && !HayDuplicados;
+
+    /// <summary>Limpia el formulario (después de guardar).</summary>
+    public void Limpiar()
+    {
+        tocados.Clear();
+        disponibilidad = new();
+        confirmar = string.Empty;
+        intentoEnviar = false;
+        StateHasChanged();
+    }
+
+    // ------------------------------------------------------------------ escritura en vivo
+
+    /// <summary>
+    /// Guarda exactamente lo que el usuario escribió o pegó, sin quitar ni recortar nada.
+    /// Si hay letras, símbolos o dígitos de más, el campo se marca en rojo con un mensaje
+    /// y el botón no deja continuar hasta que el usuario lo corrija (indicación del docente:
+    /// no ocultar el error, sino mostrar dónde está).
+    /// </summary>
+    private async Task Escribir(Campo campo, ChangeEventArgs e)
+    {
+        Asignar(campo, e.Value?.ToString() ?? string.Empty);
+        tocados.Add(campo);
+
+        if (campo is Campo.Documento or Campo.Correo or Campo.Celular)
+            await VerificarDuplicados();
+    }
+
+    private void Asignar(Campo campo, string valor)
+    {
+        switch (campo)
+        {
+            case Campo.Nombres: Datos.Nombres = valor; break;
+            case Campo.Apellidos: Datos.Apellidos = valor; break;
+            case Campo.Documento: Datos.NumeroDocumento = valor; break;
+            case Campo.Correo: Datos.Correo = valor.Trim(); break;
+            case Campo.Celular: Datos.Celular = valor; break;
+            case Campo.Password: Datos.Password = valor; break;
+            case Campo.Confirmar: confirmar = valor; break;
+        }
+    }
+
+    private async Task CambiarTipo(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<TipoDocumento>(e.Value?.ToString(), out var tipo))
+            Datos.TipoDocumento = tipo;
+        if (Datos.NumeroDocumento.Length > 0)
+            tocados.Add(Campo.Documento);
+        await VerificarDuplicados();
+    }
+
+    // ------------------------------------------------------------------ validación
+
+    private string? Error(Campo campo) => tocados.Contains(campo) || intentoEnviar ? Validar(campo) : null;
+
+    private string Clase(Campo campo)
+    {
+        if (!tocados.Contains(campo) && !intentoEnviar) return string.Empty;
+        var duplicado = campo switch
+        {
+            Campo.Documento => disponibilidad.DocumentoRegistrado,
+            Campo.Correo => disponibilidad.CorreoRegistrado,
+            Campo.Celular => disponibilidad.CelularRegistrado,
+            _ => false
+        };
+        if (campo == Campo.Password && PasswordOpcional && Datos.Password.Length == 0) return string.Empty;
+        return Validar(campo) is null && !duplicado ? "is-valid" : "is-invalid";
+    }
+
+    private string? Validar(Campo campo)
+    {
+        switch (campo)
+        {
+            case Campo.Nombres:
+                return Datos.Nombres.Trim().Length == 0 ? "Ingresa los nombres."
+                    : !RNombre.IsMatch(Datos.Nombres.Trim()) ? "Los nombres solo pueden contener letras." : null;
+            case Campo.Apellidos:
+                return Datos.Apellidos.Trim().Length == 0 ? "Ingresa los apellidos."
+                    : !RNombre.IsMatch(Datos.Apellidos.Trim()) ? "Los apellidos solo pueden contener letras." : null;
+            case Campo.Documento:
+                var doc = Datos.NumeroDocumento;
+                var n = doc.Length;
+                return n == 0 ? $"Ingresa el número de {NombreDoc} ({Digitos} dígitos)."
+                    : !doc.All(char.IsDigit) ? $"Solo se permiten números: revisa la letra, espacio o símbolo que ingresaste ({Invalidos(doc)})."
+                    : n < Digitos ? $"El {NombreDoc} tiene {Digitos} dígitos: faltan {Digitos - n}."
+                    : n > Digitos ? $"El {NombreDoc} tiene {Digitos} dígitos: sobran {n - Digitos}." : null;
+            case Campo.Correo:
+                return Datos.Correo.Length == 0 ? "Ingresa el correo."
+                    : !RCorreo.IsMatch(Datos.Correo) ? "Correo inválido: debe tener un dominio completo, por ejemplo nombre@gmail.com." : null;
+            case Campo.Celular:
+                var c = Datos.Celular;
+                return c.Length == 0 ? "Ingresa el celular."
+                    : !c.All(char.IsDigit) ? $"Solo se permiten números: revisa la letra, espacio o símbolo que ingresaste ({Invalidos(c)})."
+                    : c[0] != '9' ? "El celular debe empezar con 9."
+                    : c.Length < 9 ? $"El celular tiene 9 dígitos: faltan {9 - c.Length}."
+                    : c.Length > 9 ? $"El celular tiene 9 dígitos: sobran {c.Length - 9}." : null;
+            case Campo.Password:
+                if (!ConPassword || (PasswordOpcional && Datos.Password.Length == 0)) return null;
+                return Datos.Password.Length == 0 ? "Ingresa una contraseña."
+                    : !RPassword.IsMatch(Datos.Password) ? "Mínimo 6 caracteres, con una letra, un número y un carácter especial." : null;
+            case Campo.Confirmar:
+                if (!ConPassword || (PasswordOpcional && Datos.Password.Length == 0)) return null;
+                return confirmar != Datos.Password ? "Las contraseñas no coinciden." : null;
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>Lista los caracteres que no son números, para que el usuario vea cuál está mal. Ej.: "A", "-".</summary>
+    private static string Invalidos(string texto)
+    {
+        var malos = texto.Where(ch => !char.IsDigit(ch)).Distinct()
+            .Select(ch => char.IsWhiteSpace(ch) ? "espacio" : $"\"{ch}\"");
+        return string.Join(", ", malos);
+    }
+
+    /// <summary>Pregunta al backend si el correo, documento o celular (ya completos) pertenecen a otra cuenta.</summary>
+    private async Task VerificarDuplicados()
+    {
+        var query = new List<string>();
+        if (Validar(Campo.Correo) is null) query.Add($"correo={Uri.EscapeDataString(Datos.Correo.ToLowerInvariant())}");
+        if (Validar(Campo.Documento) is null) query.Add($"documento={Datos.NumeroDocumento}");
+        if (Validar(Campo.Celular) is null) query.Add($"celular={Datos.Celular}");
+        if (query.Count == 0)
+        {
+            disponibilidad = new();
+            return;
+        }
+        verificando = true;
+        try
+        {
+            disponibilidad = await Api.GetAsync<DisponibilidadRegistro>("api/registro/disponibilidad?" + string.Join("&", query)) ?? new();
+        }
+        catch (ApiException)
+        {
+            disponibilidad = new(); // el backend igual valida al guardar
+        }
+        finally
+        {
+            verificando = false;
+        }
+    }
+
+    private async Task Enviar()
+    {
+        intentoEnviar = true;
+        await VerificarDuplicados();
+        if (!EsValido) return;
+        Datos.Correo = Datos.Correo.Trim().ToLowerInvariant();
+        Datos.Nombres = Datos.Nombres.Trim();
+        Datos.Apellidos = Datos.Apellidos.Trim();
+        Datos.ConfirmarPassword = Datos.Password;
+        await OnGuardar.InvokeAsync();
+    }
+}

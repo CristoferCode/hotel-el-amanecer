@@ -1,0 +1,166 @@
+<div>
+  <h2 id="page-heading" data-cy="DocumentoPersonaHeading">
+    <span jhiTranslate="elHotelAmanecerApp.documentoPersona.home.title">Documento Personas</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="elHotelAmanecerApp.documentoPersona.home.refreshListLabel">Refrescar lista</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-documento-persona"
+        [routerLink]="['/documento-persona/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="elHotelAmanecerApp.documentoPersona.home.createLabel">Crear nuevo Documento Persona</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  @if (documentoPersonas().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="elHotelAmanecerApp.documentoPersona.home.notFound">Ningún Documento Personas encontrado</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="tipoDocumento">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.documentoPersona.tipoDocumento">Tipo Documento</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="numeroDocumento">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.documentoPersona.numeroDocumento">Numero Documento</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaVencimiento">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.documentoPersona.fechaVencimiento">Fecha Vencimiento</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.documentoPersona.usuarioCreacion">Usuario Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.documentoPersona.fechaCreacion">Fecha Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.documentoPersona.usuarioModificacion">Usuario Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.documentoPersona.fechaModificacion">Fecha Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioTemporal.id">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.documentoPersona.usuarioTemporal">Usuario Temporal</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuario.correo">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.documentoPersona.usuario">Usuario</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (documentoPersona of documentoPersonas(); track trackId(documentoPersona)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/documento-persona', documentoPersona.id, 'view']">{{ documentoPersona.id }}</a>
+              </td>
+              <td [jhiTranslate]="'elHotelAmanecerApp.TipoDocumento.' + (documentoPersona.tipoDocumento ?? 'null')">
+                {{
+                  { null: '', DNI: 'DNI', PASAPORTE: 'PASAPORTE', CARNET_EXTRANJERIA: 'CARNET_EXTRANJERIA' }[
+                    documentoPersona.tipoDocumento ?? 'null'
+                  ]
+                }}
+              </td>
+              <td>{{ documentoPersona.numeroDocumento }}</td>
+              <td>{{ documentoPersona.fechaVencimiento | formatMediumDate }}</td>
+              <td>{{ documentoPersona.usuarioCreacion }}</td>
+              <td>{{ documentoPersona.fechaCreacion | formatMediumDatetime }}</td>
+              <td>{{ documentoPersona.usuarioModificacion }}</td>
+              <td>{{ documentoPersona.fechaModificacion | formatMediumDatetime }}</td>
+              <td>
+                @if (documentoPersona.usuarioTemporal) {
+                  <div>
+                    <a [routerLink]="['/usuario-temporal', documentoPersona.usuarioTemporal.id, 'view']">{{
+                      documentoPersona.usuarioTemporal.id
+                    }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (documentoPersona.usuario) {
+                  <div>
+                    <a [routerLink]="['/usuario', documentoPersona.usuario.id, 'view']">{{ documentoPersona.usuario.correo }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <a
+                    [routerLink]="['/documento-persona', documentoPersona.id, 'view']"
+                    class="btn btn-info btn-sm"
+                    data-cy="entityDetailsButton"
+                  >
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
+                  </a>
+
+                  <a
+                    [routerLink]="['/documento-persona', documentoPersona.id, 'edit']"
+                    class="btn btn-primary btn-sm"
+                    data-cy="entityEditButton"
+                  >
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
+                  </a>
+
+                  <button type="button" (click)="delete(documentoPersona)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

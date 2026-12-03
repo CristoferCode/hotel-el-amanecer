@@ -1,0 +1,49 @@
+{
+  "generator-jhipster": {
+    "applicationType": "monolith",
+    "authenticationType": "jwt",
+    "baseName": "elHotelAmanecer",
+    "buildTool": "maven",
+    "cacheProvider": "no",
+    "clientFramework": "angular",
+    "clientTheme": "none",
+    "creationTimestamp": 1795496909331,
+    "databaseType": "sql",
+    "defaultCommand": "app",
+    "devDatabaseType": "h2Disk",
+    "enableHibernateCache": null,
+    "enableTranslation": true,
+    "entities": [
+      "CorreoValidacion",
+      "UsuarioTemporal",
+      "Usuario",
+      "DocumentoPersona",
+      "TelefonoPersona",
+      "ReporteIncidencia",
+      "Habitacion",
+      "Promocion",
+      "Reserva",
+      "Pago",
+      "Comprobante"
+    ],
+    "feignClient": null,
+    "jhipsterVersion": "9.4.0",
+    "jwtSecretKey": "YmZkOGNkOGU3NWVjZGQ3OGEzZDM4Zjk2YmU3ODBhODU4YWVkMjI2MTA1M2UwYzBlNDIxNmExNzA2NGE2ODZkYzkxZjc5NmVmZGU1NTQwNDkzOTAxZDY2YzMzNTBlMDkxNDAzZjdmMmVkN2M2Njc5NWE5YmU5YjE4NTA5YWJmM2U=",
+    "languages": ["es"],
+    "lastLiquibaseTimestamp": 1795497865000,
+    "microfrontend": null,
+    "microfrontends": [],
+    "nativeLanguage": "es",
+    "packageName": "com.mycompany.myapp",
+    "prodDatabaseType": "oracle",
+    "promptValues": {
+      "nativeLanguage": "es"
+    },
+    "reactive": false,
+    "serverPort": null,
+    "serviceDiscoveryType": null,
+    "syncUserWithIdp": null,
+    "testFrameworks": [],
+    "withAdminUi": true
+  }
+}

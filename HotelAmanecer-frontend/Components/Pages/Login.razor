@@ -1,0 +1,174 @@
+@page "/login"
+@attribute [AllowAnonymous]
+
+@inject AuthService AuthService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+
+@using Microsoft.AspNetCore.Components
+
+<PageTitle>Iniciar sesión · Hotel Amanecer</PageTitle>
+
+<link rel="stylesheet" href="Login.css" />
+
+<div class="login-page">
+    <section class="login-card" aria-labelledby="login-title">
+        <div class="login-brand login-brand-logo">
+            <img src="img/logo-hotel.png" alt="Hotel El Amanecer · Descanso y esplendor" />
+        </div>
+
+        <div class="login-heading">
+            <h1 id="login-title">Bienvenido</h1>
+            <p>Ingresa a tu cuenta para gestionar tus reservas</p>
+        </div>
+
+        <form class="login-form" @onsubmit="DoLogin" @onsubmit:preventDefault>
+            <div class="login-field">
+                <label for="login-username">Correo o usuario</label>
+                <div class="login-input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5" />
+                        <path d="M5 20c.5-3.3 3.1-5.2 7-5.2s6.5 1.9 7 5.2" />
+                    </svg>
+                    <input id="login-username"
+                           type="text"
+                           placeholder="Usuario o correo"
+                           @bind="username"
+                           @bind:event="oninput"
+                           @bind:after="LimpiarMensaje"
+                           autocomplete="username"
+                           required
+                           disabled="@isLoading" />
+                </div>
+            </div>
+
+            <div class="login-field">
+                <label for="login-password">Contraseña</label>
+                <div class="login-input-wrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="11" rx="2" />
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                        <path d="M12 14.5v2.5" />
+                    </svg>
+                    <input id="login-password"
+                           type="@(verPassword ? "text" : "password")"
+                           placeholder="Ingrese su contraseña"
+                           @bind="password"
+                           @bind:event="oninput"
+                           @bind:after="LimpiarMensaje"
+                           autocomplete="current-password"
+                           required
+                           disabled="@isLoading" />
+                    <button type="button" class="login-ojo" @onclick="() => verPassword = !verPassword"
+                            aria-label="@(verPassword ? "Ocultar contraseña" : "Mostrar contraseña")" title="@(verPassword ? "Ocultar contraseña" : "Mostrar contraseña")">
+                        @if (verPassword)
+                        {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18" /><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.4.8-1.3 2.1-2.6 3.3M6.6 7.6C4.6 8.9 3.2 10.8 2.5 12c1 1.8 4.5 6 9.5 6 1.6 0 3-.4 4.3-1.1" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12C3.5 10.2 7 6 12 6s8.5 4.2 9.5 6c-1 1.8-4.5 6-9.5 6s-8.5-4.2-9.5-6z" /><circle cx="12" cy="12" r="3" /></svg>
+                        }
+                    </button>
+                </div>
+            </div>
+
+            <div class="login-olvido"><a href="recuperar">¿Olvidaste tu contraseña?</a></div>
+
+            <button class="login-button" type="submit" disabled="@isLoading">
+                @if (isLoading)
+                {
+                    <span class="login-spinner" aria-hidden="true"></span>
+                    <span>Ingresando...</span>
+                }
+                else
+                {
+                    <span>Iniciar sesión</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                }
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(mensaje))
+            {
+                <div class="login-message @(loginExitoso ? "login-message-success" : "login-message-error")" role="status">
+                    @mensaje
+                </div>
+            }
+        </form>
+
+        <p class="login-footer">¿Eres nuevo? <a href="registro">Crea tu cuenta de cliente</a></p>
+    </section>
+</div>
+
+@code {
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private bool verPassword;
+    private string mensaje = string.Empty;
+    private bool isLoading;
+    private bool loginExitoso;
+
+    [SupplyParameterFromQuery(Name = "expired")]
+    public bool SessionExpired { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (SessionExpired)
+        {
+            mensaje = "Su tiempo de sesión ha expirado. Debe ingresar sus credenciales nuevamente.";
+            loginExitoso = false;
+        }
+    }
+
+    /// <summary>Al volver a escribir, desaparece el mensaje del intento anterior.</summary>
+    private void LimpiarMensaje()
+    {
+        if (!loginExitoso)
+            mensaje = string.Empty;
+    }
+
+    private async Task DoLogin()
+    {
+        if (isLoading)
+            return;
+
+        isLoading = true;
+        mensaje = string.Empty;
+        loginExitoso = false;
+
+        try
+        {
+            var token = await AuthService.Login(username, password);
+
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                if (AuthStateProvider is JwtAuthenticationStateProvider auth)
+                {
+                    auth.MarkUserAsAuthenticated(AuthService.NombreMostrar ?? AuthService.Username ?? username, AuthService.Roles);
+                    loginExitoso = true;
+                    mensaje = "¡Inicio de sesión exitoso!";
+                    Navigation.NavigateTo("/");
+                }
+                else
+                {
+                    mensaje = "No se pudo actualizar el estado de autenticación.";
+                }
+            }
+            else
+            {
+                // Solo cuando el usuario o la contraseña están mal; si el backend no responde se indica otro mensaje.
+                mensaje = AuthService.UltimoError ?? AuthService.ErrorCredenciales;
+            }
+        }
+        catch
+        {
+            mensaje = "Ocurrió un error al intentar iniciar sesión. Inténtalo nuevamente.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

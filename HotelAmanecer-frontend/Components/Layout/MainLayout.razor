@@ -1,0 +1,38 @@
+@inherits LayoutComponentBase
+
+<div class="app-shell">
+
+    <AuthorizeView>
+        <Authorized>
+            <header class="app-header">
+                <NavMenu />
+
+                <div class="header-tools">
+                    <SessionTimeoutMonitor />
+                    <div class="header-user" title="Usuario conectado">
+                        <span class="header-user-name">@context.User.Identity?.Name</span>
+                        <span class="header-user-role">@PerfilDe(context.User)</span>
+                    </div>
+                </div>
+            </header>
+        </Authorized>
+    </AuthorizeView>
+
+    <main class="main-content">
+        <article class="content">
+            @Body
+        </article>
+    </main>
+
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Ocurrió un error inesperado.
+    <a href="." class="reload">Recargar</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private static string PerfilDe(System.Security.Claims.ClaimsPrincipal user) =>
+        Roles.NombrePerfil(user.FindAll(System.Security.Claims.ClaimTypes.Role).Select(c => c.Value));
+}

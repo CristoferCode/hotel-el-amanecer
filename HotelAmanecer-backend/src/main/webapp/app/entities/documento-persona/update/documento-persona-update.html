@@ -1,0 +1,199 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    <form name="editForm" novalidate (ngSubmit)="save()" [formGroup]="editForm">
+      <h2
+        id="jhi-documento-persona-heading"
+        data-cy="DocumentoPersonaCreateUpdateHeading"
+        jhiTranslate="elHotelAmanecerApp.documentoPersona.home.createOrEditLabel"
+      >
+        Crear o editar Documento Persona
+      </h2>
+
+      <div>
+        <jhi-alert-error />
+
+        @if (editForm.controls.id.value !== null) {
+          <div class="mb-3">
+            <label class="form-label" for="field_id" jhiTranslate="global.field.id">ID</label>
+            <input type="number" class="form-control" name="id" id="field_id" data-cy="id" formControlName="id" [readonly]="true" />
+          </div>
+        }
+
+        @let tipoDocumentoRef = editForm.get('tipoDocumento')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_tipoDocumento" jhiTranslate="elHotelAmanecerApp.documentoPersona.tipoDocumento"
+            >Tipo Documento</label
+          >
+          <select class="form-select" name="tipoDocumento" formControlName="tipoDocumento" id="field_tipoDocumento" data-cy="tipoDocumento">
+            <option [ngValue]="null">{{ 'elHotelAmanecerApp.TipoDocumento.null' | translate }}</option>
+            @for (tipoDocumento of tipoDocumentoValues; track $index) {
+              <option [value]="tipoDocumento">{{ 'elHotelAmanecerApp.TipoDocumento.' + tipoDocumento | translate }}</option>
+            }
+          </select>
+          @if (tipoDocumentoRef.invalid && (tipoDocumentoRef.dirty || tipoDocumentoRef.touched)) {
+            <div>
+              @if (tipoDocumentoRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        @let numeroDocumentoRef = editForm.get('numeroDocumento')!;
+        <div class="mb-3">
+          <label class="form-label" for="field_numeroDocumento" jhiTranslate="elHotelAmanecerApp.documentoPersona.numeroDocumento"
+            >Numero Documento</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="numeroDocumento"
+            id="field_numeroDocumento"
+            data-cy="numeroDocumento"
+            formControlName="numeroDocumento"
+          />
+          @if (numeroDocumentoRef.invalid && (numeroDocumentoRef.dirty || numeroDocumentoRef.touched)) {
+            <div>
+              @if (numeroDocumentoRef.errors?.required) {
+                <small class="form-text text-danger" jhiTranslate="entity.validation.required">Este campo es obligatorio.</small>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaVencimiento" jhiTranslate="elHotelAmanecerApp.documentoPersona.fechaVencimiento"
+            >Fecha Vencimiento</label
+          >
+          <div class="input-group">
+            <input
+              id="field_fechaVencimiento"
+              data-cy="fechaVencimiento"
+              type="text"
+              class="form-control"
+              name="fechaVencimiento"
+              ngbDatepicker
+              #fechaVencimientoDp="ngbDatepicker"
+              formControlName="fechaVencimiento"
+            />
+            <button type="button" class="btn btn-secondary" (click)="fechaVencimientoDp.toggle()"><fa-icon icon="calendar-alt" /></button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioCreacion" jhiTranslate="elHotelAmanecerApp.documentoPersona.usuarioCreacion"
+            >Usuario Creacion</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="usuarioCreacion"
+            id="field_usuarioCreacion"
+            data-cy="usuarioCreacion"
+            formControlName="usuarioCreacion"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaCreacion" jhiTranslate="elHotelAmanecerApp.documentoPersona.fechaCreacion"
+            >Fecha Creacion</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaCreacion"
+              data-cy="fechaCreacion"
+              type="datetime-local"
+              class="form-control"
+              name="fechaCreacion"
+              formControlName="fechaCreacion"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioModificacion" jhiTranslate="elHotelAmanecerApp.documentoPersona.usuarioModificacion"
+            >Usuario Modificacion</label
+          >
+          <input
+            type="text"
+            class="form-control"
+            name="usuarioModificacion"
+            id="field_usuarioModificacion"
+            data-cy="usuarioModificacion"
+            formControlName="usuarioModificacion"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_fechaModificacion" jhiTranslate="elHotelAmanecerApp.documentoPersona.fechaModificacion"
+            >Fecha Modificacion</label
+          >
+          <div class="d-flex">
+            <input
+              id="field_fechaModificacion"
+              data-cy="fechaModificacion"
+              type="datetime-local"
+              class="form-control"
+              name="fechaModificacion"
+              formControlName="fechaModificacion"
+              placeholder="YYYY-MM-DD HH:mm"
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuarioTemporal" jhiTranslate="elHotelAmanecerApp.documentoPersona.usuarioTemporal"
+            >Usuario Temporal</label
+          >
+          <select
+            class="form-select"
+            id="field_usuarioTemporal"
+            data-cy="usuarioTemporal"
+            name="usuarioTemporal"
+            formControlName="usuarioTemporal"
+            [compareWith]="compareUsuarioTemporal"
+          >
+            <option [ngValue]="null"></option>
+            @for (usuarioTemporalOption of usuarioTemporalsSharedCollection(); track $index) {
+              <option [ngValue]="usuarioTemporalOption">{{ usuarioTemporalOption.id }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="field_usuario" jhiTranslate="elHotelAmanecerApp.documentoPersona.usuario">Usuario</label>
+          <select
+            class="form-select"
+            id="field_usuario"
+            data-cy="usuario"
+            name="usuario"
+            formControlName="usuario"
+            [compareWith]="compareUsuario"
+          >
+            <option [ngValue]="null"></option>
+            @for (usuarioOption of usuariosSharedCollection(); track $index) {
+              <option [ngValue]="usuarioOption">{{ usuarioOption.correo }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" id="cancel-save" data-cy="entityCreateCancelButton" class="btn btn-secondary" (click)="previousState()">
+          <fa-icon icon="ban" />&nbsp;<span jhiTranslate="entity.action.cancel">Cancelar</span>
+        </button>
+
+        <button
+          type="submit"
+          id="save-entity"
+          data-cy="entityCreateSaveButton"
+          [disabled]="editForm.invalid || isSaving()"
+          class="btn btn-primary"
+        >
+          <fa-icon icon="save" />&nbsp;<span jhiTranslate="entity.action.save">Guardar</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

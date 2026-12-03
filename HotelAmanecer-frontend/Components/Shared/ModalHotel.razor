@@ -1,0 +1,23 @@
+@* Ventana modal sencilla (sin JavaScript): se muestra encima de la página. *@
+@if (Visible)
+{
+    <div class="modal-hotel-fondo" @onclick="Cerrar"></div>
+    <div class="modal-hotel" role="dialog" aria-modal="true" aria-label="@Titulo">
+        <div class="modal-hotel-cabecera">
+            <h2 class="h5 mb-0">@Titulo</h2>
+            <button type="button" class="btn-close" aria-label="Cerrar" @onclick="Cerrar"></button>
+        </div>
+        <div class="modal-hotel-cuerpo">
+            @ChildContent
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public string Titulo { get; set; } = string.Empty;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback AlCerrar { get; set; }
+
+    private Task Cerrar() => AlCerrar.InvokeAsync();
+}

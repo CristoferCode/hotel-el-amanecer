@@ -1,0 +1,154 @@
+@page "/registro"
+@attribute [AllowAnonymous]
+@inject ApiService Api
+
+@*
+    Paso 1 del Cliente: registro.
+    Validaciones: nombres y apellidos solo letras · documento con la cantidad exacta de dígitos según su tipo
+    (DNI 8, Carné de extranjería 9, Pasaporte 9) · correo con dominio completo · celular de 9 dígitos ·
+    contraseña de 6+ caracteres con letra, número y carácter especial. Las validaciones se actualizan
+    con cada tecla y se avisa al instante si el correo, documento o celular ya están registrados
+    (componente FormularioCuenta → GET /api/registro/disponibilidad).
+    Luego: código al correo → verificar → cuenta activa.
+*@
+
+<PageTitle>Crear cuenta · Hotel Amanecer</PageTitle>
+
+<link rel="stylesheet" href="Login.css" />
+
+<div class="login-page">
+    <section class="login-card registro-card" aria-labelledby="registro-title">
+        <div class="login-brand login-brand-logo login-brand-logo-sm">
+            <img src="img/logo-hotel.png" alt="Hotel El Amanecer" />
+        </div>
+
+        <div class="login-heading">
+            <h1 id="registro-title">@(paso == 1 ? "Crear cuenta" : paso == 2 ? "Verifica tu correo" : "¡Cuenta verificada!")</h1>
+            <p>
+                @(paso == 1 ? "Regístrate para reservar en el Hotel El Amanecer."
+                  : paso == 2 ? $"Ingresa el código de 6 dígitos que enviamos a {registro.Correo}."
+                  : "Ya puedes iniciar sesión con tu correo y contraseña.")
+            </p>
+        </div>
+
+        <ol class="pasos" aria-label="Progreso del registro">
+            <li class="@(paso >= 1 ? "activo" : "")">Datos</li>
+            <li class="@(paso >= 2 ? "activo" : "")">Código</li>
+            <li class="@(paso >= 3 ? "activo" : "")">Listo</li>
+        </ol>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alerta alerta-error">@error</div>
+        }
+        @if (!string.IsNullOrEmpty(info))
+        {
+            <div class="alerta alerta-ok">@info</div>
+        }
+
+        @if (paso == 1)
+        {
+            <FormularioCuenta Datos="registro" EsRegistroPublico="true" Ocupado="cargando"
+                              TextoBoton="Crear cuenta" ClaseBoton="login-button" OnGuardar="Registrar" />
+        }
+        else if (paso == 2)
+        {
+            @if (!string.IsNullOrEmpty(codigoDemo))
+            {
+                <div class="alerta demo-codigo">
+                    <strong>Modo demostración:</strong> no hay servidor de correo configurado,
+                    tu código es <code>@codigoDemo</code>.
+                </div>
+            }
+
+            <EditForm Model="verificacion" OnValidSubmit="Verificar">
+                <DataAnnotationsValidator />
+                <label class="form-label">Código de verificación</label>
+                <InputText class="form-control form-control-lg codigo-input"
+                           @bind-Value="verificacion.Codigo"
+                           maxlength="6"
+                           inputmode="numeric"
+                           autocomplete="one-time-code" />
+                <ValidationMessage For="() => verificacion.Codigo" />
+
+                <button class="login-button mt-3" type="submit" disabled="@cargando">
+                    @(cargando ? "Verificando..." : "Verificar cuenta")
+                </button>
+            </EditForm>
+
+            <div class="d-flex justify-content-between mt-3 small">
+                <button class="btn btn-link p-0" @onclick="Reenviar" disabled="@cargando">Reenviar código</button>
+                <button class="btn btn-link p-0" @onclick="() => { paso = 1; info = null; error = null; }" disabled="@cargando">Corregir mis datos</button>
+            </div>
+        }
+        else
+        {
+            <a class="login-button text-decoration-none" href="login">Ir a iniciar sesión</a>
+        }
+
+        <p class="login-footer">¿Ya tienes cuenta? <a href="login">Inicia sesión</a></p>
+    </section>
+</div>
+
+@code {
+    private int paso = 1;
+    private bool cargando;
+    private string? error;
+    private string? info;
+    private string? codigoDemo;
+
+    private readonly RegistroRequest registro = new();
+    private readonly VerificarRequest verificacion = new();
+    private async Task Registrar()
+    {
+        await Ejecutar(async () =>
+        {
+            var respuesta = await Api.PostJsonAsync<RegistroResponse>("api/registro", registro);
+            info = respuesta?.Mensaje;
+            codigoDemo = respuesta?.CodigoDemo;
+            paso = 2;
+        });
+    }
+
+    private async Task Verificar()
+    {
+        verificacion.Correo = registro.Correo.Trim().ToLowerInvariant();
+        await Ejecutar(async () =>
+        {
+            var respuesta = await Api.PostJsonAsync<MensajeResponse>("api/registro/verificar", verificacion);
+            info = respuesta?.Mensaje;
+            paso = 3;
+        });
+    }
+
+    private async Task Reenviar()
+    {
+        await Ejecutar(async () =>
+        {
+            var respuesta = await Api.PostJsonAsync<RegistroResponse>("api/registro/reenviar",
+                new { correo = registro.Correo.Trim().ToLowerInvariant() });
+            info = respuesta?.Mensaje;
+            codigoDemo = respuesta?.CodigoDemo;
+            verificacion.Codigo = string.Empty;
+        });
+    }
+
+    private async Task Ejecutar(Func<Task> accion)
+    {
+        cargando = true;
+        error = null;
+        info = null;
+        try
+        {
+            await accion();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

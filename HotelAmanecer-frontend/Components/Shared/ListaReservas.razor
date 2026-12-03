@@ -1,0 +1,102 @@
+@using System.Globalization
+@using System.Text
+@*
+    Lista de reservas con buscador en vivo: filtra mientras se escribe
+    por DNI / documento, nombre, apellido, celular, correo, código o habitación.
+    Se pueden escribir varias palabras ("ana 9988") y se ignoran las tildes.
+*@
+
+<div class="buscador-lista">
+    <span class="buscador-icono">🔍</span>
+    <input class="form-control"
+           placeholder="@Placeholder"
+           @bind="texto"
+           @bind:event="oninput"
+           autocomplete="off" />
+    @if (!string.IsNullOrEmpty(texto))
+    {
+        <button class="btn btn-link btn-sm" type="button" @onclick="() => texto = string.Empty">Limpiar</button>
+    }
+</div>
+
+@if (Reservas is null)
+{
+    <p class="vacio">Cargando reservas...</p>
+}
+else
+{
+    var filtradas = Filtrar().ToList();
+    <p class="small text-muted mb-2">@filtradas.Count de @Reservas.Count reserva(s)</p>
+    @if (filtradas.Count == 0)
+    {
+        <p class="vacio">@(Reservas.Count == 0 ? Vacio : "Ninguna reserva coincide con la búsqueda.")</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table tabla-hotel tabla-seleccionable mb-0">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Cliente</th>
+                        <th>Documento</th>
+                        <th>Celular</th>
+                        <th>Habitación</th>
+                        <th>Entrada</th>
+                        <th>Salida</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in filtradas)
+                    {
+                        <tr class="@(r.Id == SeleccionadaId ? "fila-activa" : "")" @onclick="() => AlElegir.InvokeAsync(r)">
+                            <td><strong>@r.CodigoReserva</strong></td>
+                            <td>@r.Cliente</td>
+                            <td>@r.DocumentoTexto</td>
+                            <td>@(r.Celular ?? "—")</td>
+                            <td>@r.HabitacionTexto</td>
+                            <td>@r.FechaEntrada.ToString("dd/MM") · @r.HoraEntrada @if (Marcar == "entrada" && r.LlegaHoyOAntes) { <span class="chip-hoy">Hoy</span> }</td>
+                            <td>@r.FechaSalida.ToString("dd/MM") · @r.HoraSalida @if (Marcar == "salida" && r.SaleHoyOAntes) { <span class="chip-hoy">Hoy</span> }</td>
+                            <td><EstadoBadge Estado="@r.Estado.ToString()" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public List<ReservaResumen>? Reservas { get; set; }
+    [Parameter] public long? SeleccionadaId { get; set; }
+    [Parameter] public EventCallback<ReservaResumen> AlElegir { get; set; }
+    [Parameter] public string Placeholder { get; set; } = "Buscar por DNI, nombre, celular, correo o código...";
+    [Parameter] public string Vacio { get; set; } = "No hay reservas.";
+    /// <summary>"entrada" o "salida": resalta las que corresponden a hoy.</summary>
+    [Parameter] public string? Marcar { get; set; }
+
+    private string texto = string.Empty;
+
+    private IEnumerable<ReservaResumen> Filtrar()
+    {
+        var palabras = Normalizar(texto).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (palabras.Length == 0) return Reservas!;
+        return Reservas!.Where(r =>
+        {
+            var datos = Normalizar(string.Join(' ', r.CodigoReserva, r.Cliente, r.NumeroDocumento, r.Celular,
+                r.Correo, r.Habitacion, r.TipoHabitacion));
+            return palabras.All(datos.Contains);
+        });
+    }
+
+    private static string Normalizar(string? s)
+    {
+        if (string.IsNullOrEmpty(s)) return string.Empty;
+        var sb = new StringBuilder();
+        foreach (var c in s.Normalize(NormalizationForm.FormD))
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                sb.Append(char.ToLowerInvariant(c));
+        return sb.ToString();
+    }
+}

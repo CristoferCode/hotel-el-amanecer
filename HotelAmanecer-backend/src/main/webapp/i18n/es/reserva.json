@@ -1,0 +1,50 @@
+{
+  "elHotelAmanecerApp": {
+    "reserva": {
+      "home": {
+        "title": "Reservas",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Reserva",
+        "createOrEditLabel": "Crear o editar Reserva",
+        "notFound": "Ningún Reservas encontrado"
+      },
+      "created": "Un nuevo Reserva ha sido creado con el identificador {{ param }}",
+      "updated": "Un Reserva ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Reserva ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Reserva {{ id }}?"
+      },
+      "detail": {
+        "title": "Reserva"
+      },
+      "id": "ID",
+      "codigoReserva": "Codigo Reserva",
+      "fechaEntrada": "Fecha Entrada",
+      "horaEntrada": "Hora Entrada",
+      "fechaSalida": "Fecha Salida",
+      "horaSalida": "Hora Salida",
+      "cantidadHuespedes": "Cantidad Huespedes",
+      "cantidadNoches": "Cantidad Noches",
+      "descuentoAplicado": "Descuento Aplicado",
+      "importeTotal": "Importe Total",
+      "estado": "Estado",
+      "fechaHoraCheckIn": "Fecha Hora Check In",
+      "fechaHoraCheckOut": "Fecha Hora Check Out",
+      "recordatorio2DiasEnviado": "Recordatorio 2 Dias Enviado",
+      "recordatorio1DiaEnviado": "Recordatorio 1 Dia Enviado",
+      "usuarioCreacion": "Usuario Creacion",
+      "fechaCreacion": "Fecha Creacion",
+      "usuarioModificacion": "Usuario Modificacion",
+      "fechaModificacion": "Fecha Modificacion",
+      "pago": "Pago",
+      "usuario": "Usuario",
+      "habitacion": "Habitacion",
+      "promocion": "Promocion",
+      "comprobante": "Comprobante",
+      "help": {
+        "codigoReserva": "Formato sugerido: RES-20261120-0001",
+        "recordatorio2DiasEnviado": "Controlan que los recordatorios no se envíen dos veces"
+      }
+    }
+  }
+}

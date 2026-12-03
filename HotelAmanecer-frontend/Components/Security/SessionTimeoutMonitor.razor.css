@@ -1,0 +1,51 @@
+.session-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid rgba(5, 39, 103, 0.14);
+    border-radius: 999px;
+    background: #f3f5fa;
+    color: #29436b;
+    font-size: 0.78rem;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.session-clock-icon {
+    width: 0.95rem;
+    height: 0.95rem;
+    fill: none;
+    stroke: #536b91;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.session-clock-label {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.session-clock-time {
+    color: #263f68;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    min-width: 2.7rem;
+    text-align: right;
+}
+
+@media (max-width: 640.98px) {
+    .session-clock {
+        padding: 0.32rem 0.55rem;
+        font-size: 0.74rem;
+    }
+}
+
+/* Último minuto antes de cerrar la sesión por inactividad */
+.session-clock.session-clock-alerta {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}

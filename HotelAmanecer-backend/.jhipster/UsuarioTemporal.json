@@ -1,0 +1,87 @@
+{
+  "annotations": {
+    "changelogDate": "20261124052416"
+  },
+  "applications": ["*"],
+  "documentation": "Registro pendiente de verificación (antes de activar la cuenta)",
+  "fields": [
+    {
+      "fieldName": "nombres",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "apellidos",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "correo",
+      "fieldType": "String",
+      "fieldValidateRules": ["required", "unique"]
+    },
+    {
+      "fieldName": "estadoVerificacion",
+      "fieldType": "EstadoVerificacion",
+      "fieldTypeDocumentation": "Estado de la verificación del correo durante el registro",
+      "fieldValidateRules": ["required"],
+      "fieldValues": "PENDIENTE,VERIFICADO,EXPIRADO"
+    },
+    {
+      "fieldName": "usuarioCreacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaCreacion",
+      "fieldType": "Instant"
+    },
+    {
+      "fieldName": "usuarioModificacion",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "fechaModificacion",
+      "fieldType": "Instant"
+    }
+  ],
+  "name": "UsuarioTemporal",
+  "relationships": [
+    {
+      "otherEntityField": "correo",
+      "otherEntityName": "usuario",
+      "relationshipName": "usuario",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityField": "correo",
+      "otherEntityName": "correoValidacion",
+      "relationshipName": "correoValidacion",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-one"
+    },
+    {
+      "otherEntityName": "documentoPersona",
+      "otherEntityRelationshipName": "usuarioTemporal",
+      "relationshipName": "documentoPersona",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "telefonoPersona",
+      "otherEntityRelationshipName": "usuarioTemporal",
+      "relationshipName": "telefonoPersona",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "reporteIncidencia",
+      "otherEntityRelationshipName": "usuarioTemporal",
+      "relationshipName": "reporteIncidencia",
+      "relationshipSide": "left",
+      "relationshipType": "one-to-many"
+    }
+  ],
+  "searchEngine": "no",
+  "service": "serviceImpl"
+}

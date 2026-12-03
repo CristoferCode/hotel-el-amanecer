@@ -1,0 +1,86 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (reporteIncidencia(); as reporteIncidenciaRef) {
+      <div>
+        <h2 data-cy="reporteIncidenciaDetailsHeading">
+          <span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.detail.title">Reporte Incidencia</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ reporteIncidenciaRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.tipoIncidencia">Tipo Incidencia</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.TipoIncidencia.' + (reporteIncidenciaRef.tipoIncidencia ?? 'null')">{{
+              { null: '', TECNICA: 'TECNICA', RESERVA: 'RESERVA', SISTEMA: 'SISTEMA', OTRO: 'OTRO' }[
+                reporteIncidenciaRef.tipoIncidencia ?? 'null'
+              ]
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.mensaje">Mensaje</span></dt>
+          <dd>
+            <span>{{ reporteIncidenciaRef.mensaje }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.estadoRevision">Estado Revision</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.EstadoRevision.' + (reporteIncidenciaRef.estadoRevision ?? 'null')">{{
+              { null: '', PENDIENTE: 'PENDIENTE', EN_PROCESO: 'EN_PROCESO', RESUELTO: 'RESUELTO', RECHAZADO: 'RECHAZADO' }[
+                reporteIncidenciaRef.estadoRevision ?? 'null'
+              ]
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ reporteIncidenciaRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ reporteIncidenciaRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ reporteIncidenciaRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ reporteIncidenciaRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.usuarioTemporal">Usuario Temporal</span></dt>
+          <dd>
+            @if (reporteIncidencia()!.usuarioTemporal) {
+              <div>
+                <a [routerLink]="['/usuario-temporal', reporteIncidencia()!.usuarioTemporal?.id, 'view']">{{
+                  reporteIncidenciaRef.usuarioTemporal?.id
+                }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.reporteIncidencia.usuario">Usuario</span></dt>
+          <dd>
+            @if (reporteIncidencia()!.usuario) {
+              <div>
+                <a [routerLink]="['/usuario', reporteIncidencia()!.usuario?.id, 'view']">{{ reporteIncidenciaRef.usuario?.correo }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/reporte-incidencia', reporteIncidenciaRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

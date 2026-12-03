@@ -1,0 +1,10 @@
+{
+  "elHotelAmanecerApp": {
+    "EstadoVerificacion": {
+      "null": "",
+      "PENDIENTE": "PENDIENTE",
+      "VERIFICADO": "VERIFICADO",
+      "EXPIRADO": "EXPIRADO"
+    }
+  }
+}

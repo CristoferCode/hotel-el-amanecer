@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Datos iniciales del Hotel El Amanecer.
+        Cada changeSet tiene una precondición: si la tabla ya tiene datos propios, se omite (MARK_RAN).
+        Usuarios de prueba (contraseñas cifradas con BCrypt en jhi_user):
+          admin                        / admin          → ROLE_ADMIN
+          recepcion@hotelamanecer.pe   / Recepcion123   → ROLE_RECEPCIONISTA
+          cliente@hotelamanecer.pe     / Cliente123     → ROLE_CLIENTE
+    -->
+
+    <changeSet id="20261124120000-0-rol-cliente" author="hotel-amanecer">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from jhi_authority where name = 'ROLE_CLIENTE'</sqlCheck>
+        </preConditions>
+        <insert tableName="jhi_authority"><column name="name" value="ROLE_CLIENTE"/></insert>
+    </changeSet>
+
+    <changeSet id="20261124120000-0-rol-recepcionista" author="hotel-amanecer">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from jhi_authority where name = 'ROLE_RECEPCIONISTA'</sqlCheck>
+        </preConditions>
+        <insert tableName="jhi_authority"><column name="name" value="ROLE_RECEPCIONISTA"/></insert>
+    </changeSet>
+
+    <changeSet id="20261124120000-1-habitaciones" author="hotel-amanecer">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from habitacion</sqlCheck>
+        </preConditions>
+        <insert tableName="habitacion"><column name="id" valueNumeric="1"/><column name="numero" value="101"/><column name="tipo_habitacion" value="Simple"/><column name="capacidad" valueNumeric="1"/><column name="precio_por_noche" valueNumeric="90.00"/><column name="estado" value="DISPONIBLE"/><column name="usuario_creacion" value="system"/></insert>
+        <insert tableName="habitacion"><column name="id" valueNumeric="2"/><column name="numero" value="102"/><column name="tipo_habitacion" value="Simple"/><column name="capacidad" valueNumeric="1"/><column name="precio_por_noche" valueNumeric="90.00"/><column name="estado" value="DISPONIBLE"/><column name="usuario_creacion" value="system"/></insert>
+        <insert tableName="habitacion"><column name="id" valueNumeric="3"/><column name="numero" value="103"/><column name="tipo_habitacion" value="Doble"/><column name="capacidad" valueNumeric="2"/><column name="precio_por_noche" valueNumeric="150.00"/><column name="estado" value="DISPONIBLE"/><column name="usuario_creacion" value="system"/></insert>
+        <insert tableName="habitacion"><column name="id" valueNumeric="4"/><column name="numero" value="104"/><column name="tipo_habitacion" value="Doble"/><column name="capacidad" valueNumeric="2"/><column name="precio_por_noche" valueNumeric="150.00"/><column name="estado" value="MANTENIMIENTO"/><column name="usuario_creacion" value="system"/></insert>
+        <insert tableName="habitacion"><column name="id" valueNumeric="5"/><column name="numero" value="201"/><column name="tipo_habitacion" value="Matrimonial"/><column name="capacidad" valueNumeric="2"/><column name="precio_por_noche" valueNumeric="170.00"/><column name="estado" value="DISPONIBLE"/><column name="usuario_creacion" value="system"/></insert>
+        <insert tableName="habitacion"><column name="id" valueNumeric="6"/><column name="numero" value="202"/><column name="tipo_habitacion" value="Matrimonial"/><column name="capacidad" valueNumeric="2"/><column name="precio_por_noche" valueNumeric="170.00"/><column name="estado" value="DISPONIBLE"/><column name="usuario_creacion" value="system"/></insert>
+        <insert tableName="habitacion"><column name="id" valueNumeric="7"/><column name="numero" value="205"/><column name="tipo_habitacion" value="Doble"/><column name="capacidad" valueNumeric="4"/><column name="precio_por_noche" valueNumeric="180.00"/><column name="estado" value="DISPONIBLE"/><column name="usuario_creacion" value="system"/></insert>
+        <insert tableName="habitacion"><column name="id" valueNumeric="8"/><column name="numero" value="206"/><column name="tipo_habitacion" value="Familiar"/><column name="capacidad" valueNumeric="5"/><column name="precio_por_noche" valueNumeric="220.00"/><column name="estado" value="DISPONIBLE"/><column name="usuario_creacion" value="system"/></insert>
+        <insert tableName="habitacion"><column name="id" valueNumeric="9"/><column name="numero" value="301"/><column name="tipo_habitacion" value="Suite"/><column name="capacidad" valueNumeric="4"/><column name="precio_por_noche" valueNumeric="300.00"/><column name="estado" value="DISPONIBLE"/><column name="usuario_creacion" value="system"/></insert>
+        <insert tableName="habitacion"><column name="id" valueNumeric="10"/><column name="numero" value="302"/><column name="tipo_habitacion" value="Suite Junior"/><column name="capacidad" valueNumeric="2"/><column name="precio_por_noche" valueNumeric="260.00"/><column name="estado" value="DISPONIBLE"/><column name="usuario_creacion" value="system"/></insert>
+    </changeSet>
+
+    <changeSet id="20261124120000-2-promociones" author="hotel-amanecer">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from promocion</sqlCheck>
+        </preConditions>
+        <insert tableName="promocion">
+            <column name="id" valueNumeric="1"/><column name="codigo_promocion" value="BIENVENIDA10"/>
+            <column name="descripcion" value="10% de descuento en tu primera reserva"/><column name="categoria" value="GENERAL_CUPON"/>
+            <column name="tipo_descuento" value="PORCENTAJE"/><column name="valor_descuento" valueNumeric="10.00"/>
+            <column name="fecha_inicio" valueDate="2026-01-01"/><column name="fecha_fin" valueDate="2027-12-31"/>
+            <column name="activo" valueBoolean="true"/><column name="usuario_creacion" value="system"/>
+        </insert>
+        <insert tableName="promocion">
+            <column name="id" valueNumeric="2"/><column name="codigo_promocion" value="ESTANCIA3"/>
+            <column name="descripcion" value="15% de descuento por 3 noches o más"/><column name="categoria" value="ESTANCIA_PROLONGADA"/>
+            <column name="tipo_descuento" value="PORCENTAJE"/><column name="valor_descuento" valueNumeric="15.00"/>
+            <column name="min_noches" valueNumeric="3"/>
+            <column name="fecha_inicio" valueDate="2026-01-01"/><column name="fecha_fin" valueDate="2027-12-31"/>
+            <column name="activo" valueBoolean="true"/><column name="usuario_creacion" value="system"/>
+        </insert>
+        <insert tableName="promocion">
+            <column name="id" valueNumeric="3"/><column name="codigo_promocion" value="GRUPO4"/>
+            <column name="descripcion" value="S/ 50 de descuento para grupos de 4 huéspedes o más"/><column name="categoria" value="GRUPO_HUESPEDES"/>
+            <column name="tipo_descuento" value="MONTO_FIJO"/><column name="valor_descuento" valueNumeric="50.00"/>
+            <column name="min_huespedes" valueNumeric="4"/>
+            <column name="fecha_inicio" valueDate="2026-01-01"/><column name="fecha_fin" valueDate="2027-12-31"/>
+            <column name="activo" valueBoolean="true"/><column name="usuario_creacion" value="system"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="20261124120000-3-usuarios" author="hotel-amanecer">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">select count(*) from jhi_user where id in (3, 4) or login in ('recepcion@hotelamanecer.pe', 'cliente@hotelamanecer.pe')</sqlCheck>
+        </preConditions>
+        <insert tableName="jhi_user">
+            <column name="id" valueNumeric="3"/><column name="login" value="recepcion@hotelamanecer.pe"/>
+            <column name="password_hash" value="$2a$10$lol2vj1gSyXYP8NF1FhEXu0oO6DeqWxTorMbegMV2rBNTkcd0EHFm"/>
+            <column name="first_name" value="Rosa"/><column name="last_name" value="Quispe"/>
+            <column name="email" value="recepcion@hotelamanecer.pe"/><column name="activated" valueBoolean="true"/>
+            <column name="lang_key" value="es"/><column name="created_by" value="system"/><column name="last_modified_by" value="system"/>
+        </insert>
+        <insert tableName="jhi_user">
+            <column name="id" valueNumeric="4"/><column name="login" value="cliente@hotelamanecer.pe"/>
+            <column name="password_hash" value="$2a$10$IGZ1IycShLLF9WRlDS4AF.M8wHuuqdkUspyvCvoGnAr0FukL5B2yO"/>
+            <column name="first_name" value="Carlos"/><column name="last_name" value="Mendoza"/>
+            <column name="email" value="cliente@hotelamanecer.pe"/><column name="activated" valueBoolean="true"/>
+            <column name="lang_key" value="es"/><column name="created_by" value="system"/><column name="last_modified_by" value="system"/>
+        </insert>
+        <insert tableName="jhi_user_authority"><column name="user_id" valueNumeric="3"/><column name="authority_name" value="ROLE_RECEPCIONISTA"/></insert>
+        <insert tableName="jhi_user_authority"><column name="user_id" valueNumeric="3"/><column name="authority_name" value="ROLE_USER"/></insert>
+        <insert tableName="jhi_user_authority"><column name="user_id" valueNumeric="4"/><column name="authority_name" value="ROLE_CLIENTE"/></insert>
+        <insert tableName="jhi_user_authority"><column name="user_id" valueNumeric="4"/><column name="authority_name" value="ROLE_USER"/></insert>
+
+        <insert tableName="usuario">
+            <column name="id" valueNumeric="1"/><column name="nombres" value="Rosa"/><column name="apellidos" value="Quispe"/>
+            <column name="correo" value="recepcion@hotelamanecer.pe"/><column name="estado" value="ACTIVO"/>
+            <column name="intentos_fallidos" valueNumeric="0"/><column name="usuario_creacion" value="system"/>
+            <column name="fecha_creacion" valueDate="2026-08-01T09:00:00"/><column name="user_id" valueNumeric="3"/>
+        </insert>
+        <insert tableName="usuario">
+            <column name="id" valueNumeric="2"/><column name="nombres" value="Carlos"/><column name="apellidos" value="Mendoza"/>
+            <column name="correo" value="cliente@hotelamanecer.pe"/><column name="estado" value="ACTIVO"/>
+            <column name="intentos_fallidos" valueNumeric="0"/><column name="usuario_creacion" value="system"/>
+            <column name="fecha_creacion" valueDate="2026-08-15T10:30:00"/><column name="user_id" valueNumeric="4"/>
+        </insert>
+        <insert tableName="documento_persona">
+            <column name="id" valueNumeric="1"/><column name="tipo_documento" value="DNI"/><column name="numero_documento" value="45678912"/>
+            <column name="usuario_creacion" value="system"/><column name="usuario_id" valueNumeric="2"/>
+        </insert>
+        <insert tableName="documento_persona">
+            <column name="id" valueNumeric="2"/><column name="tipo_documento" value="DNI"/><column name="numero_documento" value="41234567"/>
+            <column name="usuario_creacion" value="system"/><column name="usuario_id" valueNumeric="1"/>
+        </insert>
+    </changeSet>
+
+    <!-- Historial de reservas ya cerradas, para que los reportes del administrador tengan datos. -->
+    <changeSet id="20261124120000-4-historial" author="hotel-amanecer">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sqlCheck expectedResult="0">select count(*) from reserva</sqlCheck>
+                <sqlCheck expectedResult="4">select count(*) from habitacion where (id = 3 and numero = '103') or (id = 5 and numero = '201') or (id = 7 and numero = '205') or (id = 9 and numero = '301')</sqlCheck>
+                <sqlCheck expectedResult="1">select count(*) from usuario where id = 2 and correo = 'cliente@hotelamanecer.pe'</sqlCheck>
+            </and>
+        </preConditions>
+        <insert tableName="reserva">
+            <column name="id" valueNumeric="1"/><column name="codigo_reserva" value="RES-20260901-0001"/>
+            <column name="fecha_entrada" valueDate="2026-09-12"/><column name="hora_entrada" value="14:00"/>
+            <column name="fecha_salida" valueDate="2026-09-14"/><column name="hora_salida" value="12:00"/>
+            <column name="cantidad_huespedes" valueNumeric="2"/><column name="cantidad_noches" valueNumeric="2"/>
+            <column name="descuento_aplicado" valueNumeric="0.00"/><column name="importe_total" valueNumeric="600.00"/>
+            <column name="estado" value="CERRADA"/>
+            <column name="fecha_hora_check_in" valueDate="2026-09-12T19:10:00"/><column name="fecha_hora_check_out" valueDate="2026-09-14T16:40:00"/>
+            <column name="recordatorio_2_dias_enviado" valueBoolean="true"/><column name="recordatorio_1_dia_enviado" valueBoolean="true"/>
+            <column name="usuario_creacion" value="cliente@hotelamanecer.pe"/><column name="fecha_creacion" valueDate="2026-09-01T15:00:00"/>
+            <column name="usuario_id" valueNumeric="2"/><column name="habitacion_id" valueNumeric="9"/>
+        </insert>
+        <insert tableName="reserva">
+            <column name="id" valueNumeric="2"/><column name="codigo_reserva" value="RES-20261003-0001"/>
+            <column name="fecha_entrada" valueDate="2026-10-10"/><column name="hora_entrada" value="14:00"/>
+            <column name="fecha_salida" valueDate="2026-10-13"/><column name="hora_salida" value="12:00"/>
+            <column name="cantidad_huespedes" valueNumeric="4"/><column name="cantidad_noches" valueNumeric="3"/>
+            <column name="descuento_aplicado" valueNumeric="81.00"/><column name="importe_total" valueNumeric="459.00"/>
+            <column name="estado" value="CERRADA"/>
+            <column name="fecha_hora_check_in" valueDate="2026-10-10T20:00:00"/><column name="fecha_hora_check_out" valueDate="2026-10-13T16:30:00"/>
+            <column name="recordatorio_2_dias_enviado" valueBoolean="true"/><column name="recordatorio_1_dia_enviado" valueBoolean="true"/>
+            <column name="usuario_creacion" value="cliente@hotelamanecer.pe"/><column name="fecha_creacion" valueDate="2026-10-03T14:20:00"/>
+            <column name="usuario_id" valueNumeric="2"/><column name="habitacion_id" valueNumeric="7"/><column name="promocion_id" valueNumeric="2"/>
+        </insert>
+        <insert tableName="reserva">
+            <column name="id" valueNumeric="3"/><column name="codigo_reserva" value="RES-20261015-0001"/>
+            <column name="fecha_entrada" valueDate="2026-10-24"/><column name="hora_entrada" value="14:00"/>
+            <column name="fecha_salida" valueDate="2026-10-25"/><column name="hora_salida" value="12:00"/>
+            <column name="cantidad_huespedes" valueNumeric="2"/><column name="cantidad_noches" valueNumeric="1"/>
+            <column name="descuento_aplicado" valueNumeric="0.00"/><column name="importe_total" valueNumeric="150.00"/>
+            <column name="estado" value="CERRADA"/>
+            <column name="fecha_hora_check_in" valueDate="2026-10-24T21:15:00"/><column name="fecha_hora_check_out" valueDate="2026-10-25T16:00:00"/>
+            <column name="recordatorio_2_dias_enviado" valueBoolean="true"/><column name="recordatorio_1_dia_enviado" valueBoolean="true"/>
+            <column name="usuario_creacion" value="cliente@hotelamanecer.pe"/><column name="fecha_creacion" valueDate="2026-10-15T18:00:00"/>
+            <column name="usuario_id" valueNumeric="2"/><column name="habitacion_id" valueNumeric="3"/>
+        </insert>
+        <insert tableName="reserva">
+            <column name="id" valueNumeric="4"/><column name="codigo_reserva" value="RES-20261102-0001"/>
+            <column name="fecha_entrada" valueDate="2026-11-06"/><column name="hora_entrada" value="14:00"/>
+            <column name="fecha_salida" valueDate="2026-11-08"/><column name="hora_salida" value="12:00"/>
+            <column name="cantidad_huespedes" valueNumeric="3"/><column name="cantidad_noches" valueNumeric="2"/>
+            <column name="descuento_aplicado" valueNumeric="0.00"/><column name="importe_total" valueNumeric="360.00"/>
+            <column name="estado" value="CERRADA"/>
+            <column name="fecha_hora_check_in" valueDate="2026-11-06T19:45:00"/><column name="fecha_hora_check_out" valueDate="2026-11-08T16:20:00"/>
+            <column name="recordatorio_2_dias_enviado" valueBoolean="true"/><column name="recordatorio_1_dia_enviado" valueBoolean="true"/>
+            <column name="usuario_creacion" value="cliente@hotelamanecer.pe"/><column name="fecha_creacion" valueDate="2026-11-02T13:10:00"/>
+            <column name="usuario_id" valueNumeric="2"/><column name="habitacion_id" valueNumeric="7"/>
+        </insert>
+        <insert tableName="reserva">
+            <column name="id" valueNumeric="5"/><column name="codigo_reserva" value="RES-20261110-0001"/>
+            <column name="fecha_entrada" valueDate="2026-11-14"/><column name="hora_entrada" value="14:00"/>
+            <column name="fecha_salida" valueDate="2026-11-16"/><column name="hora_salida" value="12:00"/>
+            <column name="cantidad_huespedes" valueNumeric="2"/><column name="cantidad_noches" valueNumeric="2"/>
+            <column name="descuento_aplicado" valueNumeric="0.00"/><column name="importe_total" valueNumeric="340.00"/>
+            <column name="estado" value="CANCELADA"/>
+            <column name="recordatorio_2_dias_enviado" valueBoolean="false"/><column name="recordatorio_1_dia_enviado" valueBoolean="false"/>
+            <column name="usuario_creacion" value="cliente@hotelamanecer.pe"/><column name="fecha_creacion" valueDate="2026-11-10T11:00:00"/>
+            <column name="usuario_id" valueNumeric="2"/><column name="habitacion_id" valueNumeric="5"/>
+        </insert>
+
+        <insert tableName="pago">
+            <column name="id" valueNumeric="1"/><column name="codigo_pago" value="PAG-20260901-0001"/><column name="monto" valueNumeric="600.00"/>
+            <column name="metodo_pago" value="TARJETA"/><column name="estado_pago" value="EXITOSO"/><column name="numero_operacion" value="VOU-884512"/>
+            <column name="fecha_pago" valueDate="2026-09-01T15:05:00"/><column name="usuario_creacion" value="cliente@hotelamanecer.pe"/><column name="reserva_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="pago">
+            <column name="id" valueNumeric="2"/><column name="codigo_pago" value="PAG-20261003-0001"/><column name="monto" valueNumeric="459.00"/>
+            <column name="metodo_pago" value="YAPE"/><column name="estado_pago" value="EXITOSO"/><column name="numero_operacion" value="20345871"/>
+            <column name="fecha_pago" valueDate="2026-10-03T14:25:00"/><column name="usuario_creacion" value="cliente@hotelamanecer.pe"/><column name="reserva_id" valueNumeric="2"/>
+        </insert>
+        <insert tableName="pago">
+            <column name="id" valueNumeric="3"/><column name="codigo_pago" value="PAG-20261015-0001"/><column name="monto" valueNumeric="150.00"/>
+            <column name="metodo_pago" value="PLIN"/><column name="estado_pago" value="EXITOSO"/><column name="numero_operacion" value="71920455"/>
+            <column name="fecha_pago" valueDate="2026-10-15T18:04:00"/><column name="usuario_creacion" value="cliente@hotelamanecer.pe"/><column name="reserva_id" valueNumeric="3"/>
+        </insert>
+        <insert tableName="pago">
+            <column name="id" valueNumeric="4"/><column name="codigo_pago" value="PAG-20261102-0001"/><column name="monto" valueNumeric="360.00"/>
+            <column name="metodo_pago" value="TRANSFERENCIA"/><column name="estado_pago" value="EXITOSO"/><column name="numero_operacion" value="OP-55821903"/>
+            <column name="fecha_pago" valueDate="2026-11-02T13:30:00"/><column name="usuario_creacion" value="cliente@hotelamanecer.pe"/><column name="reserva_id" valueNumeric="4"/>
+        </insert>
+    </changeSet>
+    <!-- Nombre del administrador en español (se muestra en la cabecera de Blazor). -->
+    <changeSet id="20261124120000-5-nombre-admin" author="hotel-amanecer">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">select count(*) from jhi_user where login = 'admin' and first_name = 'Administrator'</sqlCheck>
+        </preConditions>
+        <update tableName="jhi_user">
+            <column name="first_name" value="Administrador"/>
+            <column name="last_name" value="del Hotel"/>
+            <where>login = 'admin'</where>
+        </update>
+    </changeSet>
+    <!-- Celulares de los usuarios de prueba y una incidencia de ejemplo. -->
+    <changeSet id="20261126010000-6-celulares" author="hotel-amanecer">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sqlCheck expectedResult="0">select count(*) from telefono_persona</sqlCheck>
+                <sqlCheck expectedResult="2">select count(*) from usuario where id in (1, 2)</sqlCheck>
+            </and>
+        </preConditions>
+        <insert tableName="telefono_persona">
+            <column name="id" valueNumeric="1"/><column name="codigo_pais" value="+51"/><column name="numero_telefono" value="912345678"/>
+            <column name="usuario_creacion" value="system"/><column name="usuario_id" valueNumeric="1"/>
+        </insert>
+        <insert tableName="telefono_persona">
+            <column name="id" valueNumeric="2"/><column name="codigo_pais" value="+51"/><column name="numero_telefono" value="998877665"/>
+            <column name="usuario_creacion" value="system"/><column name="usuario_id" valueNumeric="2"/>
+        </insert>
+    </changeSet>
+    <changeSet id="20261126010000-7-incidencia" author="hotel-amanecer">
+        <preConditions onFail="MARK_RAN">
+            <and>
+                <sqlCheck expectedResult="0">select count(*) from reporte_incidencia</sqlCheck>
+                <sqlCheck expectedResult="1">select count(*) from usuario where id = 1</sqlCheck>
+            </and>
+        </preConditions>
+        <insert tableName="reporte_incidencia">
+            <column name="id" valueNumeric="1"/><column name="tipo_incidencia" value="TECNICA"/>
+            <column name="mensaje" value="Habitación 104: el aire acondicionado no enfría, se dejó en mantenimiento."/>
+            <column name="estado_revision" value="EN_PROCESO"/><column name="usuario_creacion" value="recepcion@hotelamanecer.pe"/>
+            <column name="fecha_creacion" valueDate="2026-11-20T09:30:00"/><column name="usuario_id" valueNumeric="1"/>
+        </insert>
+    </changeSet>
+</databaseChangeLog>

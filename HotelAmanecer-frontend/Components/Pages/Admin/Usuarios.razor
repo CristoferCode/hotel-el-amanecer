@@ -1,0 +1,259 @@
+@page "/admin/usuarios"
+@attribute [RequiereRol(Roles.Admin)]
+@inject ApiService Api
+@inject AuthService Auth
+
+@*
+    Gestionar usuarios y roles (solo Administrador, según la matriz de permisos):
+    - Crear usuarios (cliente, recepcionista o administrador) con validación en vivo: POST /api/admin/hotel/usuarios.
+    - Lista de clientes y personal con documento, celular, correo y reservas.
+    - Cambiar el perfil (Cliente / Recepcionista / Administrador) y el estado de la cuenta (Activo / Inactivo / Bloqueado).
+    Endpoints: GET /api/admin/hotel/clientes · PUT /usuarios/{id}/perfil · PUT /usuarios/{id}/estado
+*@
+
+<PageTitle>Usuarios · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Usuarios y roles</h1>
+        <p>Crea usuarios, cambia el perfil o bloquea una cuenta.</p>
+    </div>
+    @if (!creando)
+    {
+        <button class="btn btn-primary" @onclick="AbrirNuevo">+ Nuevo usuario</button>
+    }
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+@if (!string.IsNullOrEmpty(exito))
+{
+    <div class="alerta alerta-ok">@exito</div>
+}
+
+@if (creando)
+{
+    <div class="panel mb-3 panel-destacado">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 mb-0">Nuevo usuario</h2>
+            <button class="btn btn-link" @onclick="() => creando = false" disabled="@procesando">Cancelar</button>
+        </div>
+        <p class="small text-muted">La cuenta queda verificada y activa. Si no escribes una contraseña se genera una temporal.</p>
+        <FormularioCuenta Datos="nuevo" PasswordOpcional="true" Ocupado="procesando" TextoBoton="Crear usuario" OnGuardar="CrearUsuario">
+            <div class="col-sm-5">
+                <label class="form-label">Perfil</label>
+                <select class="form-select" @bind="perfilNuevo" disabled="@procesando">
+                    <option value="CLIENTE">Cliente</option>
+                    <option value="RECEPCIONISTA">Recepcionista</option>
+                    <option value="ADMIN">Administrador</option>
+                </select>
+            </div>
+        </FormularioCuenta>
+    </div>
+}
+
+<div class="panel">
+    <div class="filtros">
+        <div class="flex-grow-1">
+            <label class="form-label small">Buscar</label>
+            <input class="form-control" @bind="texto" @bind:event="oninput" placeholder="Nombre, DNI, celular o correo" autocomplete="off" />
+        </div>
+        <div>
+            <label class="form-label small">Perfil</label>
+            <select class="form-select" @bind="perfil">
+                <option value="">Todos</option>
+                <option value="@Roles.Cliente">Clientes</option>
+                <option value="@Roles.Recepcionista">Recepcionistas</option>
+                <option value="@Roles.Admin">Administradores</option>
+            </select>
+        </div>
+        <button class="btn btn-outline-primary" @onclick="Cargar" disabled="@cargando">↻ Actualizar</button>
+    </div>
+
+    @if (cargando && usuarios.Count == 0)
+    {
+        <p class="vacio">Cargando usuarios...</p>
+    }
+    else if (Filtrados.Count == 0)
+    {
+        <p class="vacio">No se encontraron usuarios.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table tabla-hotel">
+                <thead>
+                    <tr>
+                        <th>N.°</th>
+                        <th>Nombre</th>
+                        <th>Documento</th>
+                        <th>Celular</th>
+                        <th>Correo</th>
+                        <th>Perfil</th>
+                        <th>Estado</th>
+                        <th class="text-num">Reservas</th>
+                        <th>Registrado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Filtrados)
+                    {
+                        var esYo = string.Equals(c.Correo, Auth.Username, StringComparison.OrdinalIgnoreCase) || c.Correo == "admin@localhost";
+                        <tr>
+                            <td class="text-muted">@c.Id</td>
+                            <td>
+                                <strong>@c.Nombres @c.Apellidos</strong>
+                                @if (!c.CuentaVerificada)
+                                {
+                                    <br /><span class="estado estado-PENDIENTE_PAGO">Sin verificar</span>
+                                }
+                            </td>
+                            <td>@(c.NumeroDocumento is null ? "—" : $"{c.TipoDocumento?.Replace('_', ' ')} {c.NumeroDocumento}")</td>
+                            <td>@(c.Celular ?? "—")</td>
+                            <td>@c.Correo</td>
+                            <td>
+                                <select class="form-select form-select-sm" value="@PerfilDe(c)" disabled="@(procesando || esYo)"
+                                        @onchange="e => CambiarPerfil(c, e.Value?.ToString())" title="@(esYo ? "No puedes cambiar tu propio perfil" : "Cambiar perfil")">
+                                    <option value="CLIENTE">Cliente</option>
+                                    <option value="RECEPCIONISTA">Recepcionista</option>
+                                    <option value="ADMIN">Administrador</option>
+                                </select>
+                            </td>
+                            <td>
+                                <select class="form-select form-select-sm estado-select estado-@c.Estado" value="@c.Estado" disabled="@(procesando || esYo)"
+                                        @onchange="e => CambiarEstado(c, e.Value?.ToString())">
+                                    @foreach (var est in Enum.GetValues<EstadoUsuario>())
+                                    {
+                                        <option value="@est">@est</option>
+                                    }
+                                </select>
+                            </td>
+                            <td class="text-num">@c.CantidadReservas</td>
+                            <td>@(c.FechaCreacion?.ToLocalTime().ToString("dd/MM/yyyy") ?? "—")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-muted mb-0">Un usuario INACTIVO o BLOQUEADO no puede iniciar sesión. El cambio de perfil se aplica en su próximo inicio de sesión.</p>
+    }
+</div>
+
+@code {
+    private List<ClienteResumen> usuarios = new();
+    private bool creando;
+    private RegistroRequest nuevo = new();
+    private string perfilNuevo = "CLIENTE";
+    private string texto = string.Empty;
+    private string perfil = string.Empty;
+    private bool cargando = true;
+    private bool procesando;
+    private string? error;
+    private string? exito;
+
+    private List<ClienteResumen> Filtrados
+    {
+        get
+        {
+            var palabras = texto.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return usuarios
+                .Where(u => string.IsNullOrEmpty(perfil) || u.Perfiles.Contains(perfil))
+                .Where(u => palabras.All(p => $"{u.Nombres} {u.Apellidos} {u.Correo} {u.NumeroDocumento} {u.Celular}".ToLowerInvariant().Contains(p)))
+                .ToList();
+        }
+    }
+
+    private void AbrirNuevo()
+    {
+        nuevo = new RegistroRequest();
+        perfilNuevo = "CLIENTE";
+        creando = true;
+        error = null;
+        exito = null;
+    }
+
+    private async Task CrearUsuario()
+    {
+        procesando = true;
+        error = null;
+        exito = null;
+        try
+        {
+            var creado = await Api.PostJsonAsync<UsuarioCreadoResponse>("api/admin/hotel/usuarios", new NuevoUsuarioRequest(nuevo, perfilNuevo));
+            creando = false;
+            exito = $"Usuario {creado?.Usuario?.Correo} creado con perfil {perfilNuevo.ToLowerInvariant()}."
+                    + (creado?.PasswordTemporal is string temporal ? $" Contraseña temporal: {temporal}" : "");
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private static string PerfilDe(ClienteResumen c) =>
+        c.Perfiles.Contains(Roles.Admin) ? "ADMIN" : c.Perfiles.Contains(Roles.Recepcionista) ? "RECEPCIONISTA" : "CLIENTE";
+
+    protected override Task OnInitializedAsync() => Cargar();
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        try
+        {
+            usuarios = await Api.GetAsync<List<ClienteResumen>>("api/admin/hotel/clientes") ?? new();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private Task CambiarPerfil(ClienteResumen c, string? nuevo) =>
+        string.IsNullOrEmpty(nuevo) || nuevo == PerfilDe(c)
+            ? Task.CompletedTask
+            : Actualizar(c, $"api/admin/hotel/usuarios/{c.Id}/perfil", new { perfil = nuevo },
+                $"{c.Nombres} {c.Apellidos} ahora tiene el perfil {nuevo.ToLowerInvariant()}.");
+
+    private Task CambiarEstado(ClienteResumen c, string? nuevo) =>
+        !Enum.TryParse<EstadoUsuario>(nuevo, out var estado) || estado == c.Estado
+            ? Task.CompletedTask
+            : Actualizar(c, $"api/admin/hotel/usuarios/{c.Id}/estado", new { estado = estado.ToString() },
+                $"La cuenta de {c.Nombres} {c.Apellidos} quedó {estado}.");
+
+    private async Task Actualizar(ClienteResumen c, string url, object cuerpo, string mensaje)
+    {
+        procesando = true;
+        error = null;
+        exito = null;
+        try
+        {
+            var actualizado = await Api.PutJsonAsync<ClienteResumen>(url, cuerpo);
+            if (actualizado is not null)
+            {
+                var i = usuarios.FindIndex(u => u.Id == c.Id);
+                if (i >= 0) usuarios[i] = actualizado;
+            }
+            exito = mensaje;
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+            await Cargar();
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+}

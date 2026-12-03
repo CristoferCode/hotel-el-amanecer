@@ -1,0 +1,70 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (comprobante(); as comprobanteRef) {
+      <div>
+        <h2 data-cy="comprobanteDetailsHeading"><span jhiTranslate="elHotelAmanecerApp.comprobante.detail.title">Comprobante</span></h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ comprobanteRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.comprobante.codigoComprobante">Codigo Comprobante</span></dt>
+          <dd>
+            <span>{{ comprobanteRef.codigoComprobante }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.comprobante.contenidoQr">Contenido Qr</span></dt>
+          <dd>
+            <span>{{ comprobanteRef.contenidoQr }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.comprobante.pdfUrl">Pdf Url</span></dt>
+          <dd>
+            <span>{{ comprobanteRef.pdfUrl }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.comprobante.fechaEmision">Fecha Emision</span></dt>
+          <dd>
+            <span>{{ comprobanteRef.fechaEmision | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.comprobante.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ comprobanteRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.comprobante.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ comprobanteRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.comprobante.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ comprobanteRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.comprobante.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ comprobanteRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.comprobante.reserva">Reserva</span></dt>
+          <dd>
+            @if (comprobante()!.reserva) {
+              <div>
+                <a [routerLink]="['/reserva', comprobante()!.reserva?.id, 'view']">{{ comprobanteRef.reserva?.codigoReserva }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/comprobante', comprobanteRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

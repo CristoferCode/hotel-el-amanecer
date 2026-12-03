@@ -1,0 +1,31 @@
+id;codigo_promocion;descripcion;categoria;tipo_descuento;valor_descuento;min_noches;min_huespedes;fecha_inicio;fecha_fin;activo;usuario_creacion;fecha_creacion;usuario_modificacion;fecha_modificacion
+1;rarely ragged;illiterate;TEMPORADA;MONTO_FIJO;22210.9;28978;18647;2026-11-24;2026-11-23;true;ack outrun briefly;2026-11-24T02:29:38;ecstatic uh-huh absentmindedly;2026-11-23T17:15:17
+2;drat freezing shark;lest;GRUPO_HUESPEDES;MONTO_FIJO;5555.83;14164;27974;2026-11-23;2026-11-23;false;culminate ah pixellate;2026-11-23T15:37:38;perfectly however;2026-11-23T08:55:00
+3;helplessly;when sometimes how;ESTANCIA_PROLONGADA;MONTO_FIJO;7414.37;11073;10934;2026-11-23;2026-11-23;false;showy bony;2026-11-23T09:33:56;overconfidently with toward;2026-11-23T17:54:42
+4;splendid even omelet;nutritious;GENERAL_CUPON;PORCENTAJE;26084.47;9822;24485;2026-11-24;2026-11-23;false;where however row;2026-11-24T02:57:30;necessary underneath excluding;2026-11-23T15:01:10
+5;of ultimately intent;foolishly planula unbearably;GENERAL_CUPON;MONTO_FIJO;1474.5;27914;27810;2026-11-23;2026-11-23;false;distant morbidity the;2026-11-23T19:08:25;because very;2026-11-23T20:45:49
+6;confound boohoo viciously;vengeful amongst thongs;GENERAL_CUPON;PORCENTAJE;32105.98;28500;10239;2026-11-24;2026-11-24;false;after towards hence;2026-11-23T11:40:24;ajar quietly;2026-11-23T22:06:51
+7;how;because as wildly;GRUPO_HUESPEDES;PORCENTAJE;3842.39;31178;21003;2026-11-23;2026-11-24;true;with;2026-11-23T13:38:12;necessary after aha;2026-11-23T14:55:21
+8;defrag gentle;wisecrack if;GENERAL_CUPON;MONTO_FIJO;12720.74;30900;5733;2026-11-24;2026-11-23;true;ruin so elliptical;2026-11-23T08:29:45;anguished always;2026-11-23T07:38:47
+9;synthesise a;ah resource;ESTANCIA_PROLONGADA;MONTO_FIJO;22602.32;3859;5294;2026-11-23;2026-11-23;false;likewise after;2026-11-23T19:51:59;fuss failing bashfully;2026-11-23T19:23:09
+10;unaccountably inside furthermore;pastel zen;GENERAL_CUPON;MONTO_FIJO;6057.25;16634;29129;2026-11-23;2026-11-23;false;whup negotiation corner;2026-11-24T01:40:42;victoriously playfully gape;2026-11-23T08:51:38
+11;worthy past fortunate;worst despite teeming;GRUPO_HUESPEDES;PORCENTAJE;31825.98;3415;32470;2026-11-23;2026-11-23;true;far fidget;2026-11-24T00:17:32;badly chapel;2026-11-24T02:06:49
+12;save unabashedly;conservative along;ESTANCIA_PROLONGADA;PORCENTAJE;4982.87;32145;15423;2026-11-23;2026-11-24;false;yum trial;2026-11-23T11:29:28;accidentally lyre;2026-11-23T07:25:26
+13;for obnoxiously;eventually colorize;GRUPO_HUESPEDES;MONTO_FIJO;14615.6;22926;6121;2026-11-23;2026-11-23;false;subtract;2026-11-23T07:05:06;drain deeply;2026-11-23T11:44:38
+14;frankly;spectate;GENERAL_CUPON;PORCENTAJE;32661.92;23125;3319;2026-11-23;2026-11-23;true;ouch why;2026-11-23T07:39:13;whoa;2026-11-23T11:56:23
+15;traffic entire beneath;ashamed;GENERAL_CUPON;PORCENTAJE;7974.32;13130;15001;2026-11-23;2026-11-24;false;in;2026-11-24T01:53:52;fooey successfully careless;2026-11-23T17:57:09
+16;suspension valuable uh-huh;into except freight;TEMPORADA;MONTO_FIJO;1633.17;12777;14378;2026-11-23;2026-11-23;true;nautical alive;2026-11-23T17:54:38;cruelly chow out;2026-11-23T08:50:24
+17;ha sweetly um;brr legend;GENERAL_CUPON;MONTO_FIJO;30878.34;3760;15452;2026-11-23;2026-11-23;true;barring;2026-11-23T23:44:57;gleaming plump furthermore;2026-11-23T12:50:43
+18;abnormally pillow considerate;except readily;TEMPORADA;PORCENTAJE;17932.42;2134;18683;2026-11-23;2026-11-23;false;advanced anneal flight;2026-11-23T12:25:49;shakily;2026-11-24T02:07:46
+19;murky;geez;ESTANCIA_PROLONGADA;MONTO_FIJO;31953.09;19166;16185;2026-11-23;2026-11-23;true;meanwhile;2026-11-23T07:34:16;vol floodlight wash;2026-11-24T04:11:43
+20;stable before;at reckon caption;TEMPORADA;PORCENTAJE;7959.23;3404;32171;2026-11-23;2026-11-23;false;ick;2026-11-23T18:32:24;legal by ugh;2026-11-24T02:14:19
+21;once instructive;plastic valiantly unto;ESTANCIA_PROLONGADA;MONTO_FIJO;5605.46;27071;24816;2026-11-23;2026-11-23;true;indeed;2026-11-24T02:31:23;vain;2026-11-23T19:34:34
+22;spring release likewise;though correctly;GENERAL_CUPON;MONTO_FIJO;11979.47;25293;14697;2026-11-23;2026-11-23;false;until versus legitimize;2026-11-24T03:01:40;plus psst;2026-11-24T04:38:07
+23;whether deck;eek;GENERAL_CUPON;PORCENTAJE;21251.78;27551;16797;2026-11-23;2026-11-23;false;although bank;2026-11-23T15:01:34;for consequently;2026-11-24T03:41:13
+24;unearth;colligate;GRUPO_HUESPEDES;PORCENTAJE;11904.71;678;24065;2026-11-23;2026-11-23;true;small blah;2026-11-23T07:51:44;polite interviewer;2026-11-23T22:59:17
+25;out;buttery oil about;TEMPORADA;PORCENTAJE;24887.8;1751;16138;2026-11-23;2026-11-23;false;mmm during familiar;2026-11-23T07:21:49;promptly because;2026-11-24T02:02:18
+26;nor;through;GRUPO_HUESPEDES;PORCENTAJE;15004.66;14258;2732;2026-11-23;2026-11-24;false;scowl gosh yowza;2026-11-23T12:20:49;secondary;2026-11-23T07:38:28
+27;object growing pish;rosy;GENERAL_CUPON;MONTO_FIJO;25869.86;22451;19397;2026-11-23;2026-11-23;false;ack fearless;2026-11-24T04:13:21;puritan phew however;2026-11-24T01:28:33
+28;before utterly;on;GRUPO_HUESPEDES;PORCENTAJE;9021.89;2170;10093;2026-11-23;2026-11-23;true;search as;2026-11-23T09:32:49;hello;2026-11-23T20:21:50
+29;yet to;hastily oof chubby;ESTANCIA_PROLONGADA;PORCENTAJE;14195.24;486;10140;2026-11-24;2026-11-23;true;solicit although;2026-11-23T09:15:53;up extremely;2026-11-23T12:25:29
+30;boo sizzling except;excepting midwife prime;GRUPO_HUESPEDES;PORCENTAJE;25447.73;18603;8239;2026-11-23;2026-11-23;true;phew;2026-11-24T02:31:43;eek after powerful;2026-11-23T19:59:21

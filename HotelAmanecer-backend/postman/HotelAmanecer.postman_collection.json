@@ -1,0 +1,4317 @@
+{
+  "info": {
+    "_postman_id": "ad3322f3-caee-406c-9ae8-4ee159a1b55f",
+    "name": "Hotel El Amanecer · API REST",
+    "description": "Pruebas de la API del Hotel El Amanecer (JHipster + JWT).\n\n1. Levantar el backend en http://localhost:9999.\n2. Ejecutar la colección completa (Run collection) en orden: cada carpeta usa los datos que guardó la anterior.\n\nPerfiles: ROLE_ADMIN, ROLE_RECEPCIONISTA, ROLE_CLIENTE. Errores de negocio → 400 con el motivo en 'detail'; sin token → 401; perfil sin permiso → 403.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9999"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenRecepcion",
+      "value": ""
+    },
+    {
+      "key": "tokenCliente",
+      "value": ""
+    },
+    {
+      "key": "habitacionId",
+      "value": ""
+    },
+    {
+      "key": "reservaId",
+      "value": ""
+    },
+    {
+      "key": "codigoReserva",
+      "value": ""
+    },
+    {
+      "key": "correoNuevo",
+      "value": ""
+    },
+    {
+      "key": "codigoVerificacion",
+      "value": ""
+    },
+    {
+      "key": "clienteId",
+      "value": ""
+    },
+    {
+      "key": "celularNuevo",
+      "value": ""
+    },
+    {
+      "key": "incidenciaId",
+      "value": ""
+    },
+    {
+      "key": "reservaAdminId",
+      "value": ""
+    },
+    {
+      "key": "sufijo",
+      "value": ""
+    },
+    {
+      "key": "habitacion3Id",
+      "value": ""
+    },
+    {
+      "key": "reserva3Id",
+      "value": ""
+    },
+    {
+      "key": "codigo3",
+      "value": ""
+    },
+    {
+      "key": "importe3",
+      "value": ""
+    },
+    {
+      "key": "importe4",
+      "value": ""
+    },
+    {
+      "key": "incidencia3Id",
+      "value": ""
+    },
+    {
+      "key": "libresIds",
+      "value": ""
+    },
+    {
+      "key": "habitacionNuevaId",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Fechas relativas a hoy (formato ISO yyyy-MM-dd) para que las pruebas funcionen cualquier día.",
+          "const f = d => { const x = new Date(); x.setDate(x.getDate() + d); return x.toLocaleDateString('en-CA'); };",
+          "pm.collectionVariables.set('hoy', f(0));",
+          "pm.collectionVariables.set('manana', f(1));",
+          "pm.collectionVariables.set('pasado', f(2));",
+          "pm.collectionVariables.set('en3dias', f(3));",
+          "pm.collectionVariables.set('ayer', f(-1));",
+          "pm.collectionVariables.set('en4dias', f(4));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Autenticación (JWT)",
+      "description": "POST /api/authenticate devuelve el token; se guarda uno por perfil.",
+      "item": [
+        {
+          "name": "Login administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/authenticate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "authenticate"
+              ]
+            },
+            "description": "Inicia sesión con admin y guarda el token en la variable tokenAdmin.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\",\n  \"rememberMe\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK y devuelve id_token (JWT)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().id_token).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenAdmin\", pm.response.json().id_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login recepcionista",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/authenticate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "authenticate"
+              ]
+            },
+            "description": "Inicia sesión con recepcion@hotelamanecer.pe y guarda el token en la variable tokenRecepcion.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"recepcion@hotelamanecer.pe\",\n  \"password\": \"Recepcion123\",\n  \"rememberMe\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK y devuelve id_token (JWT)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().id_token).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenRecepcion\", pm.response.json().id_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/authenticate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "authenticate"
+              ]
+            },
+            "description": "Inicia sesión con cliente@hotelamanecer.pe y guarda el token en la variable tokenCliente.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cliente@hotelamanecer.pe\",\n  \"password\": \"Cliente123\",\n  \"rememberMe\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK y devuelve id_token (JWT)\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().id_token).to.be.a(\"string\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenCliente\", pm.response.json().id_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con contraseña incorrecta → 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/authenticate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "authenticate"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"incorrecta\",\n  \"rememberMe\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Seguridad por perfil (pruebas negativas)",
+      "description": "Comprueba que cada perfil solo accede a lo suyo.",
+      "item": [
+        {
+          "name": "Sin token → 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 sin token\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente intenta ver el dashboard del admin → 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "dashboard"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente intenta crear una habitación → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitacions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitacions"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoHabitacion\": \"Suite\",\n  \"numero\": \"999\",\n  \"capacidad\": 2,\n  \"precioPorNoche\": 100,\n  \"estado\": \"DISPONIBLE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepcionista intenta usar endpoints del cliente → 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente sí puede consultar habitaciones (lectura) → 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitacions?page=0&size=5",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitacions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Registro con código de verificación (público)",
+      "description": "Flujo 1 del cliente. En desarrollo el código vuelve en 'codigoDemo'.",
+      "item": [
+        {
+          "name": "Registrar cliente nuevo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registro"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Lucía\",\n  \"apellidos\": \"Ramos Prueba\",\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"{{dniNuevo}}\",\n  \"correo\": \"{{correoNuevo}}\",\n  \"password\": \"Prueba#2026\",\n  \"celular\": \"{{celularNuevo}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Date.now().toString().slice(-8);",
+                  "pm.collectionVariables.set('correoNuevo', `prueba${n}@correo.com`);",
+                  "pm.collectionVariables.set('dniNuevo', '7' + n.slice(-7));",
+                  "pm.collectionVariables.set('celularNuevo', '9' + n);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Indica a qué correo se envió el código\", () => pm.expect(r.correo).to.eql(pm.collectionVariables.get('correoNuevo')));",
+                  "pm.collectionVariables.set('codigoVerificacion', r.codigoDemo || '');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login antes de verificar → 401 (cuenta no activada)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/authenticate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "authenticate"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{correoNuevo}}\",\n  \"password\": \"Prueba#2026\",\n  \"rememberMe\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401: la cuenta aún no está verificada\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar con código incorrecto → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/registro/verificar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registro",
+                "verificar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoNuevo}}\",\n  \"codigo\": \"000000\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 con mensaje\", () => { pm.response.to.have.status(400); pm.expect(pm.response.json().detail).to.include(\"incorrecto\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar con el código correcto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/registro/verificar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registro",
+                "verificar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoNuevo}}\",\n  \"codigo\": \"{{codigoVerificacion}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 cuenta verificada\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().mensaje).to.include(\"verificada\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con datos inválidos → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registro"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Lucía123\",\n  \"apellidos\": \"X\",\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"12\",\n  \"correo\": \"no-es-correo\",\n  \"password\": \"123\",\n  \"celular\": \"12\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request (validación)\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Cliente: reservar y pagar",
+      "description": "Pasos 3 a 10 del cliente. La reserva empieza HOY para poder probar la recepción.",
+      "item": [
+        {
+          "name": "Buscar disponibilidad",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/disponibilidad?entrada={{hoy}}&salida={{pasado}}&huespedes=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "entrada",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "salida",
+                  "value": "{{pasado}}"
+                },
+                {
+                  "key": "huespedes",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 y lista de habitaciones\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty; });",
+                  "const h = pm.response.json()[0];",
+                  "pm.test(\"Calcula noches × precio\", () => pm.expect(Number(h.importe)).to.eql(Number(h.precioPorNoche) * h.noches));",
+                  "pm.test(\"Solo habitaciones con capacidad suficiente\", () => pm.response.json().forEach(x => pm.expect(x.capacidad).to.be.at.least(2)));",
+                  "pm.collectionVariables.set('habitacionId', h.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Fecha de salida anterior a la entrada → 400",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/disponibilidad?entrada={{pasado}}&salida={{hoy}}&huespedes=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "entrada",
+                  "value": "{{pasado}}"
+                },
+                {
+                  "key": "salida",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "huespedes",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 con mensaje\", () => { pm.response.to.have.status(400); pm.expect(pm.response.json().detail).to.include(\"posterior\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cotizar con cupón BIENVENIDA10",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/cotizar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "cotizar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habitacionId\": {{habitacionId}},\n  \"fechaEntrada\": \"{{hoy}}\",\n  \"fechaSalida\": \"{{pasado}}\",\n  \"cantidadHuespedes\": 2,\n  \"codigoPromocion\": \"BIENVENIDA10\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 y aplica 10%\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const c = pm.response.json();",
+                  "    pm.expect(Number(c.descuento)).to.eql(Math.round(Number(c.subtotal) * 10) / 100);",
+                  "    pm.expect(Number(c.importeTotal)).to.eql(Number(c.subtotal) - Number(c.descuento));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cupón inexistente → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/cotizar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "cotizar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habitacionId\": {{habitacionId}},\n  \"fechaEntrada\": \"{{hoy}}\",\n  \"fechaSalida\": \"{{pasado}}\",\n  \"cantidadHuespedes\": 2,\n  \"codigoPromocion\": \"NOEXISTE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 cupón no existe\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Guardar reserva (PENDIENTE_PAGO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habitacionId\": {{habitacionId}},\n  \"fechaEntrada\": \"{{hoy}}\",\n  \"fechaSalida\": \"{{pasado}}\",\n  \"cantidadHuespedes\": 2\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 y estado PENDIENTE_PAGO\", () => { pm.response.to.have.status(201); pm.expect(pm.response.json().estado).to.eql('PENDIENTE_PAGO'); });",
+                  "pm.test(\"Código con formato RES-AAAAMMDD-0001\", () => pm.expect(pm.response.json().codigoReserva).to.match(/^RES-\\d{8}-\\d{4}$/));",
+                  "pm.collectionVariables.set('reservaId', pm.response.json().id);",
+                  "pm.collectionVariables.set('codigoReserva', pm.response.json().codigoReserva);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "La misma habitación ya no aparece disponible",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/disponibilidad?entrada={{hoy}}&salida={{pasado}}&huespedes=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "entrada",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "salida",
+                  "value": "{{pasado}}"
+                },
+                {
+                  "key": "huespedes",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"La habitación reservada ya no figura\", () => pm.expect(pm.response.json().map(h => h.id)).to.not.include(Number(pm.collectionVariables.get(\"habitacionId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mis reservas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Incluye la reserva creada\", () => pm.expect(pm.response.json().map(r => r.codigoReserva)).to.include(pm.collectionVariables.get(\"codigoReserva\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagar con Yape → CONFIRMADA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/{{reservaId}}/pagar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "{{reservaId}}",
+                "pagar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoPago\": \"YAPE\",\n  \"numeroOperacion\": \"PY-20345871\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 y estado CONFIRMADA\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().estado).to.eql('CONFIRMADA'); });",
+                  "pm.test(\"Genera comprobante\", () => pm.expect(pm.response.json().tieneComprobante).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagar de nuevo → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/{{reservaId}}/pagar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "{{reservaId}}",
+                "pagar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoPago\": \"YAPE\",\n  \"numeroOperacion\": \"PY-20345871\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400: ya no está pendiente\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Código QR (PNG)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/{{reservaId}}/qr",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "{{reservaId}}",
+                "qr"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 image/png\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"image/png\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprobante (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/{{reservaId}}/comprobante",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "{{reservaId}}",
+                "comprobante"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 application/pdf\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Recepción: llegada, salida y limpieza",
+      "description": "Flujos 1 a 3 del recepcionista con la reserva de la carpeta 3.",
+      "item": [
+        {
+          "name": "Buscar reserva por código (QR)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/reservas/{{codigoReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "reservas",
+                "{{codigoReserva}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 CONFIRMADA\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().estado).to.eql(\"CONFIRMADA\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check-in con documento que no coincide → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "check-in"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoReserva\": \"{{codigoReserva}}\",\n  \"numeroDocumento\": \"00000000\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 documento no coincide\", () => { pm.response.to.have.status(400); pm.expect(pm.response.json().detail).to.include(\"no coincide\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check-in correcto → ACTIVA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "check-in"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoReserva\": \"{{codigoReserva}}\",\n  \"numeroDocumento\": \"45678912\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 ACTIVA\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().estado).to.eql(\"ACTIVA\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Habitación queda OCUPADA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/habitaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "habitaciones"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"OCUPADA\", () => pm.expect(pm.response.json().find(h => h.id == pm.collectionVariables.get(\"habitacionId\")).estado).to.eql(\"OCUPADA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check-out → CERRADA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/check-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "check-out"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoReserva\": \"{{codigoReserva}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 CERRADA\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().estado).to.eql(\"CERRADA\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Habitación queda en LIMPIEZA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/habitaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "habitaciones"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"LIMPIEZA con hora de fin\", () => { const h = pm.response.json().find(x => x.id == pm.collectionVariables.get(\"habitacionId\")); pm.expect(h.estado).to.eql(\"LIMPIEZA\"); pm.expect(h.fechaFinLimpieza).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepcionista termina la limpieza → DISPONIBLE",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/habitaciones/{{habitacionId}}/terminar-limpieza",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "habitaciones",
+                "{{habitacionId}}",
+                "terminar-limpieza"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Administrador",
+      "description": "Flujos 1 a 5 del administrador y reserva a nombre de un cliente.",
+      "item": [
+        {
+          "name": "Dashboard (estado general)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "dashboard"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 con totales\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.have.property(\"ingresos\"); pm.expect(pm.response.json()).to.have.property(\"porcentajeOcupacion\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reportes del año",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/reportes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "reportes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"12 meses\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().porMes).to.have.lengthOf(12); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "clientes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const c = pm.response.json().find(x => x.correo === 'cliente@hotelamanecer.pe');",
+                  "pm.test(\"Incluye al cliente de prueba con sus reservas\", () => pm.expect(c.cantidadReservas).to.be.above(0));",
+                  "pm.collectionVariables.set('clienteId', c.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/pagos?metodo=YAPE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "pagos"
+              ],
+              "query": [
+                {
+                  "key": "metodo",
+                  "value": "YAPE"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Solo pagos con Yape\", () => pm.response.json().forEach(p => pm.expect(p.metodoPago).to.eql(\"YAPE\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Disponibilidad (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/disponibilidad?entrada={{pasado}}&salida={{en3dias}}&huespedes=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "entrada",
+                  "value": "{{pasado}}"
+                },
+                {
+                  "key": "salida",
+                  "value": "{{en3dias}}"
+                },
+                {
+                  "key": "huespedes",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200)); pm.collectionVariables.set(\"habitacionAdmin\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reserva a nombre del cliente con pago (CONFIRMADA)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "reservas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteId\": {{clienteId}},\n  \"habitacionId\": {{habitacionAdmin}},\n  \"fechaEntrada\": \"{{pasado}}\",\n  \"fechaSalida\": \"{{en3dias}}\",\n  \"cantidadHuespedes\": 1,\n  \"metodoPago\": \"TARJETA\",\n  \"numeroOperacion\": \"PT-123456\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 CONFIRMADA\", () => { pm.response.to.have.status(201); pm.expect(pm.response.json().estado).to.eql(\"CONFIRMADA\"); });",
+                  "pm.collectionVariables.set('reservaAdminId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar esa reserva",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/reservas/{{reservaAdminId}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "reservas",
+                "{{reservaAdminId}}",
+                "cancelar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 CANCELADA\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().estado).to.eql(\"CANCELADA\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reservas (filtro JHipster por estado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservas?estado.equals=CERRADA&page=0&size=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "estado.equals",
+                  "value": "CERRADA"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Solo CERRADA\", () => pm.response.json().forEach(r => pm.expect(r.estado).to.eql(\"CERRADA\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear habitación con capacidad inválida → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitacions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitacions"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoHabitacion\": \"Suite\",\n  \"numero\": \"998\",\n  \"capacidad\": 50,\n  \"precioPorNoche\": 100,\n  \"estado\": \"DISPONIBLE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 por validación (capacidad 1 a 10)\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Correcciones del docente y matriz de permisos",
+      "description": "Validaciones del registro, horas, cupones, pago con prefijo, listas de recepción con buscador e incidencias según la matriz de roles.",
+      "item": [
+        {
+          "name": "Registro: correo ya registrado y DNI/celular de otra cuenta → avisa los tres",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/registro/disponibilidad?correo=cliente@hotelamanecer.pe&documento=41234567&celular=912345678",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registro",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "correo",
+                  "value": "cliente@hotelamanecer.pe"
+                },
+                {
+                  "key": "documento",
+                  "value": "41234567"
+                },
+                {
+                  "key": "celular",
+                  "value": "912345678"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Avisa los tres duplicados\", () => { pm.expect(r.correoRegistrado).to.be.true; pm.expect(r.documentoRegistrado).to.be.true; pm.expect(r.celularRegistrado).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con DNI de 7 dígitos → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registro"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Mario\",\n  \"apellidos\": \"Quispe\",\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"1234567\",\n  \"correo\": \"mario.q@gmail.com\",\n  \"celular\": \"987654321\",\n  \"password\": \"Mario#2026\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con contraseña sin carácter especial → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/registro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registro"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Mario\",\n  \"apellidos\": \"Quispe\",\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"12345678\",\n  \"correo\": \"mario.q@gmail.com\",\n  \"celular\": \"987654321\",\n  \"password\": \"Mario2026\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Olvidé mi contraseña (envía código)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/registro/recuperar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "registro",
+                "recuperar"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"cliente@hotelamanecer.pe\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login cliente (para las pruebas de esta carpeta)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/authenticate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "authenticate"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cliente@hotelamanecer.pe\",\n  \"password\": \"Cliente123\",\n  \"rememberMe\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"tokenCliente\", pm.response.json().id_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Calendario de disponibilidad por fechas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/calendario?desde={{hoy}}&dias=14",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "calendario"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "dias",
+                  "value": "14"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"14 días y habitaciones\", () => { const r = pm.response.json(); pm.expect(r.dias.length).to.eql(14); pm.expect(r.habitaciones).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cupones disponibles para seleccionar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/promociones?entrada={{hoy}}&salida={{pasado}}&huespedes=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "promociones"
+              ],
+              "query": [
+                {
+                  "key": "entrada",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "salida",
+                  "value": "{{pasado}}"
+                },
+                {
+                  "key": "huespedes",
+                  "value": "2"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Lista con aplicable y motivo\", () => pm.expect(pm.response.json()[0]).to.have.property(\"aplicable\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cotizar con hora inválida (25:00) → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/cotizar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "cotizar"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habitacionId\": \"{{habitacionId}}\",\n  \"fechaEntrada\": \"{{manana}}\",\n  \"fechaSalida\": \"{{en3dias}}\",\n  \"cantidadHuespedes\": 1,\n  \"horaEntrada\": \"25:00\",\n  \"horaSalida\": \"11:00\"\n}"
+            },
+            "description": "El cliente elige libremente la hora (00:00 a 23:59); solo se rechaza una hora que no existe."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagar con Transferencia → 400 (método retirado)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/{{reservaId}}/pagar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "{{reservaId}}",
+                "pagar"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoPago\": \"TRANSFERENCIA\",\n  \"numeroOperacion\": \"PT-123456\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagar sin prefijo PY- → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/{{reservaId}}/pagar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "{{reservaId}}",
+                "pagar"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoPago\": \"YAPE\",\n  \"numeroOperacion\": \"20345871\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente intenta ver la lista de llegadas → 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/llegadas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "llegadas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Llegadas: buscar por DNI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/llegadas?texto=45678912",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "llegadas"
+              ],
+              "query": [
+                {
+                  "key": "texto",
+                  "value": "45678912"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Salidas: huéspedes alojados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/salidas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "salidas"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reservas en mostrador: buscar por celular",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/reservas?texto=998877665",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "texto",
+                  "value": "998877665"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Todas son del cliente con ese celular\", () => pm.response.json().forEach(r => pm.expect(r.celular).to.include(\"998877665\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte del día (recepcionista)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/resumen-dia",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "resumen-dia"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepcionista reporta una incidencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/incidencias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "incidencias"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoIncidencia\": \"TECNICA\",\n  \"mensaje\": \"Habitación 102: la ducha no tiene agua caliente.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"incidenciaId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepcionista intenta cerrar la incidencia → 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/incidencias/{{incidenciaId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "incidencias",
+                "{{incidenciaId}}",
+                "estado"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estadoRevision\": \"RESUELTO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administrador cierra la incidencia",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/incidencias/{{incidenciaId}}/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "incidencias",
+                "{{incidenciaId}}",
+                "estado"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estadoRevision\": \"RESUELTO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Queda RESUELTO\", () => pm.expect(pm.response.json().estadoRevision).to.eql(\"RESUELTO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepcionista intenta gestionar usuarios → 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/usuarios/{{clienteId}}/perfil",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "usuarios",
+                "{{clienteId}}",
+                "perfil"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"perfil\": \"ADMIN\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepcionista intenta crear una habitación → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/habitacions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "habitacions"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoHabitacion\": \"Suite\",\n  \"numero\": \"997\",\n  \"capacidad\": 2,\n  \"precioPorNoche\": 100,\n  \"estado\": \"DISPONIBLE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin crea un usuario recepcionista (contraseña temporal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "usuarios"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Lucía\",\n  \"apellidos\": \"Paredes\",\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"6{{sufijo}}\",\n  \"correo\": \"lucia{{sufijo}}@hotelamanecer.pe\",\n  \"celular\": \"97{{sufijo}}\",\n  \"perfil\": \"RECEPCIONISTA\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Date.now().toString().slice(-7);",
+                  "pm.collectionVariables.set('sufijo', n);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Activo, recepcionista y con contraseña temporal\", () => { pm.expect(r.usuario.perfiles).to.include(\"ROLE_RECEPCIONISTA\"); pm.expect(r.usuario.estado).to.eql(\"ACTIVO\"); pm.expect(r.passwordTemporal).to.match(/^Hotel#\\d{4}$/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepcionista registra un cliente nuevo en mostrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "clientes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Jorge\",\n  \"apellidos\": \"Salas\",\n  \"tipoDocumento\": \"PASAPORTE\",\n  \"numeroDocumento\": \"5{{sufijo}}0\",\n  \"correo\": \"jorge{{sufijo}}@gmail.com\",\n  \"celular\": \"96{{sufijo}}\",\n  \"password\": \"Jorge#2026\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = Date.now().toString().slice(-7);",
+                  "pm.collectionVariables.set('sufijo', n);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Queda como cliente\", () => pm.expect(pm.response.json().usuario.perfiles).to.include(\"ROLE_CLIENTE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recepcionista intenta crear un administrador → 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/hotel/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "hotel",
+                "usuarios"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"X\",\n  \"apellidos\": \"Y\",\n  \"tipoDocumento\": \"DNI\",\n  \"numeroDocumento\": \"11111111\",\n  \"correo\": \"x@gmail.com\",\n  \"celular\": \"911111111\",\n  \"perfil\": \"ADMIN\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Incidencia de una habitación (elegida de la lista)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/incidencias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "incidencias"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoIncidencia\": \"TECNICA\",\n  \"mensaje\": \"La ducha no tiene agua caliente.\",\n  \"habitacionId\": \"{{habitacionId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"El mensaje indica la habitación\", () => pm.expect(pm.response.json().mensaje).to.match(/^Habitación /));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Tercera revisión: editar reserva, cambio de habitación y salida anticipada",
+      "description": "Mejoras pedidas por el docente el 26/11: hora libre, habitaciones adecuadas, editar reserva, incidencia con cliente, cambio de habitación con descuento y salida anticipada. Ejecutar después de la carpeta 0 (tokens).",
+      "item": [
+        {
+          "name": "Cliente: solo habitaciones con capacidad justa para 2 huéspedes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/disponibilidad?entrada={{hoy}}&salida={{en4dias}}&huespedes=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "entrada",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "salida",
+                  "value": "{{en4dias}}"
+                },
+                {
+                  "key": "huespedes",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "Al cliente solo se le muestran habitaciones con capacidad igual a los huéspedes o con una plaza de más (ReservaClienteService.buscarDisponiblesParaCliente).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 y lista', () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty; });",
+                  "const lista = pm.response.json();",
+                  "const menor = Math.min(...lista.map(h => h.capacidad));",
+                  "pm.test('Capacidad justa: todas con la misma capacidad, la menor que alcance para 2', () => { pm.expect(menor).to.be.at.least(2); lista.forEach(h => pm.expect(h.capacidad).to.eql(menor)); });",
+                  "pm.collectionVariables.set('habitacion3Id', lista[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cotizar con hora HH:mm:ss (18:00:00) → se guarda como 18:00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/cotizar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "cotizar"
+              ]
+            },
+            "description": "El cliente elige la hora libremente; si el navegador envía segundos, el backend la guarda como HH:mm.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habitacionId\": {{habitacion3Id}},\n  \"fechaEntrada\": \"{{manana}}\",\n  \"fechaSalida\": \"{{en3dias}}\",\n  \"cantidadHuespedes\": 2,\n  \"horaEntrada\": \"18:00:00\",\n  \"horaSalida\": \"07:00:00\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Horas normalizadas a HH:mm', () => { pm.expect(pm.response.json().horaEntrada).to.eql('18:00'); pm.expect(pm.response.json().horaSalida).to.eql('07:00'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Guardar reserva para estas pruebas (3 noches)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habitacionId\": {{habitacion3Id}},\n  \"fechaEntrada\": \"{{hoy}}\",\n  \"fechaSalida\": \"{{en3dias}}\",\n  \"cantidadHuespedes\": 2\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 PENDIENTE_PAGO', () => { pm.response.to.have.status(201); pm.expect(pm.response.json().estado).to.eql('PENDIENTE_PAGO'); });",
+                  "pm.collectionVariables.set('reserva3Id', pm.response.json().id);",
+                  "pm.collectionVariables.set('codigo3', pm.response.json().codigoReserva);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagar con Plin → CONFIRMADA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/{{reserva3Id}}/pagar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "{{reserva3Id}}",
+                "pagar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoPago\": \"PLIN\",\n  \"numeroOperacion\": \"PP-55667788\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 CONFIRMADA', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().estado).to.eql('CONFIRMADA'); });",
+                  "pm.collectionVariables.set('importe3', pm.response.json().importeTotal);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente intenta editar la reserva desde el mostrador → 403",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/reservas/{{reserva3Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "reservas",
+                "{{reserva3Id}}"
+              ]
+            },
+            "description": "Editar reservas es solo para el recepcionista y el administrador.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaEntrada\": \"{{hoy}}\",\n  \"horaEntrada\": \"14:00\",\n  \"fechaSalida\": \"{{en4dias}}\",\n  \"horaSalida\": \"12:00\",\n  \"cantidadHuespedes\": 2,\n  \"motivo\": \"El cliente amplía su estadía un día.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar: salida anterior a la entrada → 400",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/reservas/{{reserva3Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "reservas",
+                "{{reserva3Id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaEntrada\": \"{{hoy}}\",\n  \"horaEntrada\": \"14:00\",\n  \"fechaSalida\": \"{{ayer}}\",\n  \"horaSalida\": \"12:00\",\n  \"cantidadHuespedes\": 2,\n  \"motivo\": \"El cliente amplía su estadía un día.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar: ampliar la estadía a 4 noches (recalcula el importe)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/reservas/{{reserva3Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "reservas",
+                "{{reserva3Id}}"
+              ]
+            },
+            "description": "PUT /api/recepcion/mostrador/reservas/{id}: cambia fechas, horas y huéspedes; recalcula con la tarifa acordada y anota si falta cobrar o devolver.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaEntrada\": \"{{hoy}}\",\n  \"horaEntrada\": \"14:00\",\n  \"fechaSalida\": \"{{en4dias}}\",\n  \"horaSalida\": \"12:00\",\n  \"cantidadHuespedes\": 2,\n  \"motivo\": \"El cliente amplía su estadía un día.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('4 noches', () => pm.expect(r.cantidadNoches).to.eql(4));",
+                  "const antes = Number(pm.collectionVariables.get('importe3'));",
+                  "pm.test('Misma tarifa por noche: importe × 4/3', () => pm.expect(Number(r.importeTotal)).to.be.closeTo(antes * 4 / 3, 0.05));",
+                  "pm.test('Queda anotado en observaciones', () => pm.expect(r.observacion).to.include('Reserva editada'));",
+                  "pm.collectionVariables.set('importe4', r.importeTotal);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar sin cambios → 400",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/reservas/{{reserva3Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "reservas",
+                "{{reserva3Id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fechaEntrada\": \"{{hoy}}\",\n  \"horaEntrada\": \"14:00\",\n  \"fechaSalida\": \"{{en4dias}}\",\n  \"horaSalida\": \"12:00\",\n  \"cantidadHuespedes\": 2,\n  \"motivo\": \"El cliente amplía su estadía un día.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente ve el saldo por las noches agregadas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().find(x => x.id == pm.collectionVariables.get('reserva3Id'));",
+                  "const antes = Number(pm.collectionVariables.get('importe3'));",
+                  "const ahora = Number(pm.collectionVariables.get('importe4'));",
+                  "pm.test('Pagado = importe original', () => pm.expect(Number(r.montoPagado)).to.be.closeTo(antes, 0.05));",
+                  "pm.test('Saldo pendiente = noche agregada', () => pm.expect(Number(r.saldoPendiente)).to.be.closeTo(ahora - antes, 0.05));",
+                  "pm.test('Medio del pago: PLIN', () => pm.expect(r.medioPago).to.eql('PLIN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente paga el saldo con Yape (solo la diferencia)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/{{reserva3Id}}/pagar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "{{reserva3Id}}",
+                "pagar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoPago\": \"YAPE\",\n  \"numeroOperacion\": \"PY-11223344\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 y sigue CONFIRMADA', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().estado).to.eql('CONFIRMADA'); });",
+                  "const r = pm.response.json();",
+                  "pm.test('Sin saldo pendiente', () => pm.expect(Number(r.saldoPendiente)).to.eql(0));",
+                  "pm.test('Pagado = nuevo importe', () => pm.expect(Number(r.montoPagado)).to.be.closeTo(Number(pm.collectionVariables.get('importe4')), 0.05));",
+                  "pm.test('Cobro anotado en observaciones', () => pm.expect(r.observacion).to.include('Cobro de saldo'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pagar el saldo otra vez → 400 (no hay saldo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cliente/reservas/{{reserva3Id}}/pagar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cliente",
+                "reservas",
+                "{{reserva3Id}}",
+                "pagar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"metodoPago\": \"YAPE\",\n  \"numeroOperacion\": \"PY-11223345\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check-in de la reserva → ACTIVA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "check-in"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoReserva\": \"{{codigo3}}\",\n  \"numeroDocumento\": \"45678912\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 ACTIVA', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().estado).to.eql('ACTIVA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Incidencia de la habitación ocupada → muestra al cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/incidencias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "incidencias"
+              ]
+            },
+            "description": "La incidencia se enlaza sola a la reserva ACTIVA de esa habitación (ReporteIncidencia → Reserva).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoIncidencia\": \"TECNICA\",\n  \"mensaje\": \"Se malogró el baño de la habitación.\",\n  \"habitacionId\": {{habitacion3Id}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const i = pm.response.json();",
+                  "pm.test('Queda enlazada a la reserva y al cliente', () => { pm.expect(i.codigoReserva).to.eql(pm.collectionVariables.get('codigo3')); pm.expect(i.cliente).to.be.a('string').and.not.empty; });",
+                  "pm.collectionVariables.set('incidencia3Id', i.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mostrador: habitaciones libres para mover la reserva (sin filtro de capacidad)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/disponibilidad?entrada={{hoy}}&salida={{en4dias}}&huespedes=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "disponibilidad"
+              ],
+              "query": [
+                {
+                  "key": "entrada",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "salida",
+                  "value": "{{en4dias}}"
+                },
+                {
+                  "key": "huespedes",
+                  "value": "2"
+                }
+              ]
+            },
+            "description": "El recepcionista y el administrador ven todas las habitaciones libres, porque pueden mover la reserva a cualquiera.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('libresIds', JSON.stringify(pm.response.json().map(h => h.id)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Elegir una habitación DISPONIBLE para el cambio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/habitaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "habitaciones"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const libres = JSON.parse(pm.collectionVariables.get('libresIds') || '[]');",
+                  "const actual = Number(pm.collectionVariables.get('habitacion3Id'));",
+                  "const nueva = pm.response.json().find(h => h.estado === 'DISPONIBLE' && h.id !== actual && libres.includes(h.id));",
+                  "pm.test('Hay una habitación disponible para el cambio', () => pm.expect(nueva).to.not.be.undefined);",
+                  "if (nueva) pm.collectionVariables.set('habitacionNuevaId', nueva.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar habitación con descuento de 150% → 400",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/reservas/{{reserva3Id}}/habitacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "reservas",
+                "{{reserva3Id}}",
+                "habitacion"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habitacionId\": {{habitacionNuevaId}},\n  \"tipoDescuento\": \"PORCENTAJE\",\n  \"valorDescuento\": 150\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cambiar habitación por la incidencia con 10% de descuento",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/reservas/{{reserva3Id}}/habitacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "reservas",
+                "{{reserva3Id}}",
+                "habitacion"
+              ]
+            },
+            "description": "PUT /api/recepcion/mostrador/reservas/{id}/habitacion: mueve la reserva; la incidencia queda RESUELTA y el descuento se descuenta del importe.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habitacionId\": {{habitacionNuevaId}},\n  \"incidenciaId\": {{incidencia3Id}},\n  \"tipoDescuento\": \"PORCENTAJE\",\n  \"valorDescuento\": 10,\n  \"motivo\": \"Baño malogrado; el huésped aceptó el cambio.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('Nueva habitación asignada', () => pm.expect(r.habitacionId).to.eql(Number(pm.collectionVariables.get('habitacionNuevaId'))));",
+                  "const antes = Number(pm.collectionVariables.get('importe4'));",
+                  "pm.test('Importe con 10% de descuento', () => pm.expect(Number(r.importeTotal)).to.be.closeTo(antes * 0.9, 0.05));",
+                  "pm.test('Observación indica la incidencia', () => pm.expect(r.observacion).to.include('por incidencia #' + pm.collectionVariables.get('incidencia3Id')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mostrador: el descuento deja saldo a favor, se devuelve por el mismo medio de pago",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/mostrador/reservas?texto={{codigo3}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "mostrador",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "texto",
+                  "value": "{{codigo3}}"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json().find(x => x.id == pm.collectionVariables.get('reserva3Id'));",
+                  "pm.test('Saldo a favor del cliente (negativo)', () => pm.expect(Number(r.saldoPendiente)).to.be.below(0));",
+                  "pm.test('Medio del último pago: YAPE', () => pm.expect(r.medioPago).to.eql('YAPE'));",
+                  "pm.test('Observación: devolver por el mismo medio de pago', () => pm.expect(r.observacion).to.include('mismo medio de pago'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "La incidencia quedó RESUELTA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/incidencias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "incidencias"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const i = pm.response.json().find(x => x.id === Number(pm.collectionVariables.get('incidencia3Id')));",
+                  "pm.test('RESUELTO', () => pm.expect(i.estadoRevision).to.eql('RESUELTO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liquidación de salida anticipada (1 de 4 noches)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/salidas/{{codigo3}}/liquidacion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "salidas",
+                "{{codigo3}}",
+                "liquidacion"
+              ]
+            },
+            "description": "GET /api/recepcion/salidas/{codigo}/liquidacion: noches usadas, importe y descuentos prorrateados, pagado y saldo (devolver o cobrar).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const l = pm.response.json();",
+                  "pm.test('Es salida anticipada: usó 1 de 4 noches', () => { pm.expect(l.anticipada).to.be.true; pm.expect(l.nochesUsadas).to.eql(1); pm.expect(l.nochesReservadas).to.eql(4); });",
+                  "pm.test('Importe recalculado = importe ÷ 4', () => pm.expect(Number(l.importeRecalculado)).to.be.closeTo(Number(l.importeVigente) / 4, 0.05));",
+                  "pm.test('Hay monto a devolver', () => pm.expect(Number(l.devolver)).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check-out anticipado → CERRADA con 1 noche",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/check-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "check-out"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoReserva\": \"{{codigo3}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 CERRADA', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().estado).to.eql('CERRADA'); });",
+                  "pm.test('Queda con las noches usadas', () => pm.expect(pm.response.json().cantidadNoches).to.eql(1));",
+                  "pm.test('Anotado como salida anticipada', () => pm.expect(pm.response.json().observacion).to.include('Salida anticipada'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Terminar la limpieza de la habitación usada",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcion/habitaciones/{{habitacionNuevaId}}/terminar-limpieza",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcion",
+                "habitaciones",
+                "{{habitacionNuevaId}}",
+                "terminar-limpieza"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenRecepcion}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 o 204', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

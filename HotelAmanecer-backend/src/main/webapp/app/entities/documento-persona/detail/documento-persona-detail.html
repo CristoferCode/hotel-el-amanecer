@@ -1,0 +1,82 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (documentoPersona(); as documentoPersonaRef) {
+      <div>
+        <h2 data-cy="documentoPersonaDetailsHeading">
+          <span jhiTranslate="elHotelAmanecerApp.documentoPersona.detail.title">Documento Persona</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ documentoPersonaRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.documentoPersona.tipoDocumento">Tipo Documento</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.TipoDocumento.' + (documentoPersonaRef.tipoDocumento ?? 'null')">{{
+              { null: '', DNI: 'DNI', PASAPORTE: 'PASAPORTE', CARNET_EXTRANJERIA: 'CARNET_EXTRANJERIA' }[
+                documentoPersonaRef.tipoDocumento ?? 'null'
+              ]
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.documentoPersona.numeroDocumento">Numero Documento</span></dt>
+          <dd>
+            <span>{{ documentoPersonaRef.numeroDocumento }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.documentoPersona.fechaVencimiento">Fecha Vencimiento</span></dt>
+          <dd>
+            <span>{{ documentoPersonaRef.fechaVencimiento | formatMediumDate }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.documentoPersona.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ documentoPersonaRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.documentoPersona.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ documentoPersonaRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.documentoPersona.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ documentoPersonaRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.documentoPersona.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ documentoPersonaRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.documentoPersona.usuarioTemporal">Usuario Temporal</span></dt>
+          <dd>
+            @if (documentoPersona()!.usuarioTemporal) {
+              <div>
+                <a [routerLink]="['/usuario-temporal', documentoPersona()!.usuarioTemporal?.id, 'view']">{{
+                  documentoPersonaRef.usuarioTemporal?.id
+                }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.documentoPersona.usuario">Usuario</span></dt>
+          <dd>
+            @if (documentoPersona()!.usuario) {
+              <div>
+                <a [routerLink]="['/usuario', documentoPersona()!.usuario?.id, 'view']">{{ documentoPersonaRef.usuario?.correo }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/documento-persona', documentoPersonaRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

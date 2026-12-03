@@ -1,0 +1,11 @@
+{
+  "elHotelAmanecerApp": {
+    "TipoIncidencia": {
+      "null": "",
+      "TECNICA": "TECNICA",
+      "RESERVA": "RESERVA",
+      "SISTEMA": "SISTEMA",
+      "OTRO": "OTRO"
+    }
+  }
+}

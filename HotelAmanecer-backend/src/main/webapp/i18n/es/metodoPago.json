@@ -1,0 +1,11 @@
+{
+  "elHotelAmanecerApp": {
+    "MetodoPago": {
+      "null": "",
+      "TARJETA": "TARJETA",
+      "YAPE": "YAPE",
+      "PLIN": "PLIN",
+      "TRANSFERENCIA": "TRANSFERENCIA"
+    }
+  }
+}

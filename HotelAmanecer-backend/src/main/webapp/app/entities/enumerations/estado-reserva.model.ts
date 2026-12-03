@@ -1,0 +1,11 @@
+export enum EstadoReserva {
+  PENDIENTE_PAGO = 'PENDIENTE_PAGO',
+
+  CONFIRMADA = 'CONFIRMADA',
+
+  ACTIVA = 'ACTIVA',
+
+  CERRADA = 'CERRADA',
+
+  CANCELADA = 'CANCELADA',
+}

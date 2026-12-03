@@ -1,0 +1,296 @@
+/* Página de inicio de sesión: estilos aislados mediante el prefijo login- */
+.login-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    border: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 18px;
+    background:
+        radial-gradient(circle at 15% 15%, rgba(89, 126, 255, .22), transparent 32%),
+        radial-gradient(circle at 85% 85%, rgba(30, 190, 170, .16), transparent 30%),
+        linear-gradient(135deg, #1b2440 0%, #5a2a4e 55%, #c2552d 100%);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.login-page *,
+.login-page *::before,
+.login-page *::after {
+    box-sizing: border-box;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 42px 42px 30px;
+    border: 1px solid rgba(255, 255, 255, .65);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 24px 70px rgba(4, 13, 32, .32);
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.login-brand-mark {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #f39237, #d9541e);
+    box-shadow: 0 7px 16px rgba(217, 84, 30, .3);
+}
+
+.login-brand-mark svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.login-brand-name {
+    color: #20345c;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: .16em;
+}
+
+.login-heading {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.login-heading h1 {
+    margin: 0 0 9px;
+    color: #172642;
+    font-size: clamp(26px, 5vw, 30px);
+    font-weight: 750;
+    letter-spacing: -.7px;
+}
+
+.login-heading p {
+    margin: 0;
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.login-field label {
+    display: block;
+    margin: 0 0 8px;
+    color: #34435d;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.login-input-wrap {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 15px;
+    border: 1px solid #dce3ee;
+    border-radius: 11px;
+    background: #f8faff;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.login-input-wrap:focus-within {
+    border-color: #e8772e;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(66, 105, 223, .12);
+}
+
+.login-input-wrap > svg {
+    display: block;
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: #8795ad;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.login-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    height: 50px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #1d2b45;
+    font: inherit;
+    font-size: 14px;
+    box-shadow: none;
+}
+
+.login-input-wrap input::placeholder {
+    color: #a0aabd;
+    opacity: 1;
+}
+
+.login-input-wrap input:disabled {
+    cursor: not-allowed;
+    opacity: .65;
+}
+
+.login-button {
+    display: flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    margin-top: 5px;
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(110deg, #f39237, #d9541e);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 9px 18px rgba(49, 95, 232, .23);
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.login-button > svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.login-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow: 0 12px 23px rgba(49, 95, 232, .3);
+}
+
+.login-button:focus-visible {
+    outline: 3px solid rgba(49, 95, 232, .35);
+    outline-offset: 3px;
+}
+
+.login-button:disabled {
+    cursor: wait;
+    opacity: .78;
+}
+
+.login-spinner {
+    width: 17px;
+    height: 17px;
+    border: 2px solid rgba(255, 255, 255, .4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: login-spin .7s linear infinite;
+}
+
+@keyframes login-spin {
+    to { transform: rotate(360deg); }
+}
+
+.login-message {
+    padding: 11px 13px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.login-message-error {
+    border-color: #f3caca;
+    background: #fff3f2;
+    color: #a83232;
+}
+
+.login-message-success {
+    border-color: #bce7d0;
+    background: #effbf4;
+    color: #187344;
+}
+
+.login-footer {
+    margin: 27px 0 0;
+    color: #9aa5b6;
+    font-size: 11px;
+    letter-spacing: .04em;
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .login-page {
+        padding: 20px 14px;
+    }
+
+    .login-card {
+        max-width: 390px;
+        padding: 34px 24px 26px;
+        border-radius: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-button,
+    .login-input-wrap {
+        transition: none;
+    }
+
+    .login-spinner {
+        animation-duration: 1.5s;
+    }
+}
+
+/* ===== Hotel El Amanecer: logo, ojo de contraseña y enlace de recuperación ===== */
+.login-brand-logo { margin-bottom: 10px; }
+.login-brand-logo img { display: block; width: 150px; height: 150px; object-fit: contain; }
+
+.login-ojo {
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    margin-left: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #7b879c;
+    cursor: pointer;
+}
+.login-ojo:hover { background: #eef1f7; color: #20345c; }
+.login-ojo svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.login-olvido { margin: -6px 0 16px; text-align: right; font-size: 13px; }
+.login-olvido a { color: #c2552d; font-weight: 600; }
+

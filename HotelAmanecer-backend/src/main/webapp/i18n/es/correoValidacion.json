@@ -1,0 +1,32 @@
+{
+  "elHotelAmanecerApp": {
+    "correoValidacion": {
+      "home": {
+        "title": "Correo Validacions",
+        "refreshListLabel": "Refrescar lista",
+        "createLabel": "Crear nuevo Correo Validacion",
+        "createOrEditLabel": "Crear o editar Correo Validacion",
+        "notFound": "Ningún Correo Validacions encontrado"
+      },
+      "created": "Un nuevo Correo Validacion ha sido creado con el identificador {{ param }}",
+      "updated": "Un Correo Validacion ha sido actualizado con el identificador {{ param }}",
+      "deleted": "Un Correo Validacion ha sido eliminado con el identificador {{ param }}",
+      "delete": {
+        "question": "¿Seguro que quiere eliminar Correo Validacion {{ id }}?"
+      },
+      "detail": {
+        "title": "Correo Validacion"
+      },
+      "id": "ID",
+      "correo": "Correo",
+      "codigoVerificacion": "Codigo Verificacion",
+      "fechaExpiracion": "Fecha Expiracion",
+      "intentos": "Intentos",
+      "usuarioCreacion": "Usuario Creacion",
+      "fechaCreacion": "Fecha Creacion",
+      "usuarioModificacion": "Usuario Modificacion",
+      "fechaModificacion": "Fecha Modificacion",
+      "usuarioTemporal": "Usuario Temporal"
+    }
+  }
+}

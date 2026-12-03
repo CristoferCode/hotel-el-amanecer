@@ -1,0 +1,88 @@
+@inject AuthenticationStateProvider AuthStateProvider
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+@*
+    Menú superior según el perfil del usuario (claim de rol leído del token JWT):
+    - ROLE_ADMIN          → gestión y supervisión del hotel
+    - ROLE_RECEPCIONISTA  → llegada, salida, reservas en mostrador, habitaciones y limpieza, e incidencias
+    - ROLE_CLIENTE        → búsqueda de habitaciones y sus reservas
+*@
+
+<div class="horizontal-nav">
+    <a class="navbar-brand" href="" @onclick="CloseMobileMenu">
+        <img class="brand-logo" src="img/logo-hotel-64.png" alt="" aria-hidden="true" />
+        <span>Amanecer</span>
+    </a>
+
+    <button type="button"
+            class="menu-toggle"
+            aria-label="Abrir o cerrar menú"
+            aria-expanded="@isMobileMenuOpen"
+            @onclick="ToggleMobileMenu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <nav class="nav-links @(isMobileMenuOpen ? "nav-links-open" : "")">
+        <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseMobileMenu">Inicio</NavLink>
+
+        <AuthorizeView Roles="@Roles.Admin">
+            <NavLink class="nav-link" href="admin/habitaciones" @onclick="CloseMobileMenu">Habitaciones</NavLink>
+            <NavLink class="nav-link" href="admin/promociones" @onclick="CloseMobileMenu">Promociones</NavLink>
+            <NavLink class="nav-link" href="admin/reservas" @onclick="CloseMobileMenu">Reservas</NavLink>
+            <NavLink class="nav-link" href="admin/pagos" @onclick="CloseMobileMenu">Pagos</NavLink>
+            <NavLink class="nav-link" href="recepcion/habitaciones" @onclick="CloseMobileMenu">Limpieza</NavLink>
+            <NavLink class="nav-link" href="admin/incidencias" @onclick="CloseMobileMenu">Incidencias</NavLink>
+            <NavLink class="nav-link" href="admin/usuarios" @onclick="CloseMobileMenu">Usuarios</NavLink>
+            <NavLink class="nav-link" href="admin/reportes" @onclick="CloseMobileMenu">Reportes</NavLink>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="@Roles.Recepcionista">
+            <NavLink class="nav-link" href="recepcion/llegada" @onclick="CloseMobileMenu">Llegada</NavLink>
+            <NavLink class="nav-link" href="recepcion/salida" @onclick="CloseMobileMenu">Salida</NavLink>
+            <NavLink class="nav-link" href="recepcion/reservas" @onclick="CloseMobileMenu">Reservas</NavLink>
+            <NavLink class="nav-link" href="recepcion/habitaciones" @onclick="CloseMobileMenu">Habitaciones</NavLink>
+            <NavLink class="nav-link" href="recepcion/incidencias" @onclick="CloseMobileMenu">Incidencias</NavLink>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="@Roles.Cliente">
+            <NavLink class="nav-link" href="cliente/buscar" @onclick="CloseMobileMenu">Reservar</NavLink>
+            <NavLink class="nav-link" href="cliente/mis-reservas" @onclick="CloseMobileMenu">Mis reservas</NavLink>
+        </AuthorizeView>
+
+        <button type="button"
+                class="nav-link logout-link"
+                @onclick="CerrarSesion">
+            Cerrar sesión
+        </button>
+    </nav>
+</div>
+
+@code {
+    private bool isMobileMenuOpen;
+
+    private void ToggleMobileMenu()
+    {
+        isMobileMenuOpen = !isMobileMenuOpen;
+    }
+
+    private void CloseMobileMenu()
+    {
+        isMobileMenuOpen = false;
+    }
+
+    private void CerrarSesion()
+    {
+        isMobileMenuOpen = false;
+        AuthService.Logout();
+
+        if (AuthStateProvider is JwtAuthenticationStateProvider auth)
+        {
+            auth.MarkUserAsLoggedOut();
+        }
+
+        Navigation.NavigateTo("/login");
+    }
+}

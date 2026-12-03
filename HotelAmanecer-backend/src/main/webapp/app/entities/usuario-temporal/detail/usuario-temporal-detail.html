@@ -1,0 +1,86 @@
+<div class="d-flex justify-content-center">
+  <div class="col-8">
+    @if (usuarioTemporal(); as usuarioTemporalRef) {
+      <div>
+        <h2 data-cy="usuarioTemporalDetailsHeading">
+          <span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.detail.title">Usuario Temporal</span>
+        </h2>
+
+        <hr />
+
+        <jhi-alert-error />
+
+        <jhi-alert />
+
+        <dl class="row-md jh-entity-details">
+          <dt><span jhiTranslate="global.field.id">ID</span></dt>
+          <dd>
+            <span>{{ usuarioTemporalRef.id }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.nombres">Nombres</span></dt>
+          <dd>
+            <span>{{ usuarioTemporalRef.nombres }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.apellidos">Apellidos</span></dt>
+          <dd>
+            <span>{{ usuarioTemporalRef.apellidos }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.correo">Correo</span></dt>
+          <dd>
+            <span>{{ usuarioTemporalRef.correo }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.estadoVerificacion">Estado Verificacion</span></dt>
+          <dd>
+            <span [jhiTranslate]="'elHotelAmanecerApp.EstadoVerificacion.' + (usuarioTemporalRef.estadoVerificacion ?? 'null')">{{
+              { null: '', PENDIENTE: 'PENDIENTE', VERIFICADO: 'VERIFICADO', EXPIRADO: 'EXPIRADO' }[
+                usuarioTemporalRef.estadoVerificacion ?? 'null'
+              ]
+            }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.usuarioCreacion">Usuario Creacion</span></dt>
+          <dd>
+            <span>{{ usuarioTemporalRef.usuarioCreacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.fechaCreacion">Fecha Creacion</span></dt>
+          <dd>
+            <span>{{ usuarioTemporalRef.fechaCreacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.usuarioModificacion">Usuario Modificacion</span></dt>
+          <dd>
+            <span>{{ usuarioTemporalRef.usuarioModificacion }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.fechaModificacion">Fecha Modificacion</span></dt>
+          <dd>
+            <span>{{ usuarioTemporalRef.fechaModificacion | formatMediumDatetime }}</span>
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.usuario">Usuario</span></dt>
+          <dd>
+            @if (usuarioTemporal()!.usuario) {
+              <div>
+                <a [routerLink]="['/usuario', usuarioTemporal()!.usuario?.id, 'view']">{{ usuarioTemporalRef.usuario?.correo }}</a>
+              </div>
+            }
+          </dd>
+          <dt><span jhiTranslate="elHotelAmanecerApp.usuarioTemporal.correoValidacion">Correo Validacion</span></dt>
+          <dd>
+            @if (usuarioTemporal()!.correoValidacion) {
+              <div>
+                <a [routerLink]="['/correo-validacion', usuarioTemporal()!.correoValidacion?.id, 'view']">{{
+                  usuarioTemporalRef.correoValidacion?.correo
+                }}</a>
+              </div>
+            }
+          </dd>
+        </dl>
+
+        <button type="button" (click)="previousState()" class="btn btn-info" data-cy="entityDetailsBackButton">
+          <fa-icon icon="arrow-left" />&nbsp;<span jhiTranslate="entity.action.back">Volver</span>
+        </button>
+
+        <button type="button" [routerLink]="['/usuario-temporal', usuarioTemporalRef.id, 'edit']" class="btn btn-primary">
+          <fa-icon icon="pencil-alt" />&nbsp;<span jhiTranslate="entity.action.edit">Editar</span>
+        </button>
+      </div>
+    }
+  </div>
+</div>

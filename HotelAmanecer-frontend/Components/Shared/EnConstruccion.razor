@@ -1,0 +1,23 @@
+@* Página pendiente de implementar: describe lo que hará según el caso de uso. *@
+<div class="page-header">
+    <div>
+        <h1>@Titulo</h1>
+        <p>@Descripcion</p>
+    </div>
+</div>
+
+<div class="panel">
+    <p class="mb-2"><strong>Módulo en construcción.</strong> Según el caso de uso, esta pantalla debe:</p>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Titulo { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Descripcion { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

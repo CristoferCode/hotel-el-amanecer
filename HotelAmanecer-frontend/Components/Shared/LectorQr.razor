@@ -1,0 +1,87 @@
+@inject ApiService Api
+
+@*
+    Lectura del código QR en recepción. Tres formas:
+    1. Lector QR USB/Bluetooth: funciona como teclado, escribe el código en el campo y presiona Enter.
+    2. Foto del QR (celular o cámara): se envía a JHipster, que lo decodifica con ZXing.
+    3. Escribir el código manualmente (RES-AAAAMMDD-0001).
+*@
+
+<div class="lector-qr">
+    <form class="lector-qr-fila" @onsubmit="Enviar" @onsubmit:preventDefault>
+        <input class="form-control form-control-lg"
+               placeholder="Escanea el QR o escribe el código (RES-...)"
+               @bind="codigo"
+               @bind:event="oninput"
+               autocomplete="off"
+               autofocus
+               disabled="@Ocupado" />
+        <button class="btn btn-primary btn-lg" type="submit" disabled="@(Ocupado || string.IsNullOrWhiteSpace(codigo))">Buscar</button>
+    </form>
+
+    <label class="lector-qr-foto">
+        <InputFile OnChange="LeerFoto" accept="image/*" capture="environment" disabled="@(Ocupado || leyendoFoto)" />
+        <span>@(leyendoFoto ? "Leyendo QR de la foto..." : "📷 O sube / toma una foto del QR")</span>
+    </label>
+
+    @if (!string.IsNullOrEmpty(errorFoto))
+    {
+        <div class="alerta alerta-error mt-2 mb-0">@errorFoto</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public EventCallback<string> CodigoLeido { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+
+    private string codigo = string.Empty;
+    private bool leyendoFoto;
+    private string? errorFoto;
+
+    private const long TamanoMaximo = 8 * 1024 * 1024;
+
+    private async Task Enviar()
+    {
+        errorFoto = null;
+        var valor = codigo.Trim();
+        if (valor.Length > 0)
+            await CodigoLeido.InvokeAsync(valor);
+    }
+
+    private async Task LeerFoto(InputFileChangeEventArgs e)
+    {
+        errorFoto = null;
+        leyendoFoto = true;
+        try
+        {
+            await using var stream = e.File.OpenReadStream(TamanoMaximo);
+            using var memoria = new MemoryStream();
+            await stream.CopyToAsync(memoria);
+            var respuesta = await Api.PostJsonAsync<LeerQrResponse>("api/recepcion/leer-qr",
+                new LeerQrRequest { ImagenBase64 = Convert.ToBase64String(memoria.ToArray()) });
+            codigo = respuesta?.Contenido ?? string.Empty;
+            if (codigo.Length > 0)
+                await CodigoLeido.InvokeAsync(codigo);
+        }
+        catch (IOException)
+        {
+            errorFoto = "La imagen es muy grande (máximo 8 MB).";
+        }
+        catch (ApiException ex)
+        {
+            errorFoto = ex.Message;
+        }
+        finally
+        {
+            leyendoFoto = false;
+        }
+    }
+
+    /// <summary>Limpia el campo para escanear el siguiente QR.</summary>
+    public void Limpiar()
+    {
+        codigo = string.Empty;
+        errorFoto = null;
+        StateHasChanged();
+    }
+}

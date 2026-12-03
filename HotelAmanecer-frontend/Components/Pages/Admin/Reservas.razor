@@ -1,0 +1,695 @@
+@page "/admin/reservas"
+@page "/recepcion/reservas"
+@attribute [RequiereRol(Roles.Admin, Roles.Recepcionista)]
+@inject ApiService Api
+@inject NavigationManager Nav
+
+@*
+    Ver / modificar reservas (Administrador y Recepcionista, según la matriz de permisos):
+    - Buscador en vivo por código, cliente, DNI, celular, correo o habitación + filtro por estado.
+    - Cobrar (Tarjeta PT-, Yape PY-, Plin PP-), cancelar y asignar / cambiar la habitación.
+    Endpoints: /api/recepcion/mostrador/reservas (GET), /{id}/pagar, /{id}/cancelar, /{id}/habitacion (PUT)
+*@
+
+<PageTitle>Reservas · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Reservas</h1>
+        <p>Todas las reservas del hotel. Busca, cobra, cancela o cambia la habitación asignada.</p>
+    </div>
+    <a class="btn btn-primary" href="@($"{Base}/reservas/nueva")">+ Nueva reserva en mostrador</a>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+@if (!string.IsNullOrEmpty(exito))
+{
+    <div class="alerta alerta-ok">@exito</div>
+}
+
+<div class="panel">
+    <div class="filtros">
+        <div class="flex-grow-1">
+            <label class="form-label small">Buscar</label>
+            <input class="form-control" @bind="texto" @bind:event="oninput" placeholder="Código, cliente, DNI, celular, correo o habitación" autocomplete="off" />
+        </div>
+        <div>
+            <label class="form-label small">Estado</label>
+            <select class="form-select" @bind="filtroEstado">
+                <option value="">Todos</option>
+                @foreach (var estado in Enum.GetValues<EstadoReserva>())
+                {
+                    <option value="@estado">@estado.ToString().Replace('_', ' ')</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-outline-primary" @onclick="Cargar" disabled="@cargando">↻ Actualizar</button>
+    </div>
+
+    @if (cargando && reservas is null)
+    {
+        <p class="vacio">Cargando reservas...</p>
+    }
+    else
+    {
+        var filtradas = Filtradas().ToList();
+        <p class="small text-muted mb-2">@filtradas.Count de @(reservas?.Count ?? 0) reserva(s)</p>
+        @if (filtradas.Count == 0)
+        {
+            <p class="vacio">No se encontraron reservas.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table tabla-hotel">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Documento / celular</th>
+                            <th>Habitación</th>
+                            <th>Llegada</th>
+                            <th>Salida</th>
+                            <th class="text-num">Importe</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in filtradas.Skip(paginaActual * TamanoPagina).Take(TamanoPagina))
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@r.CodigoReserva</strong>
+                                    @if (!string.IsNullOrWhiteSpace(r.Observacion))
+                                    {
+                                        <div class="small text-muted" title="@r.Observacion">📝 Con observaciones</div>
+                                    }
+                                </td>
+                                <td>@r.Cliente</td>
+                                <td class="small">@r.DocumentoTexto<br /><span class="text-muted">@(r.Celular ?? "—")</span></td>
+                                <td>@r.HabitacionTexto</td>
+                                <td>@r.FechaEntrada.ToString("dd/MM/yyyy") <span class="text-muted small">@r.HoraEntrada</span></td>
+                                <td>@r.FechaSalida.ToString("dd/MM/yyyy") <span class="text-muted small">@r.HoraSalida</span></td>
+                                <td class="text-num">
+                                    S/ @r.ImporteTotal.ToString("N2")
+                                    @if (r.TieneSaldoPorCobrar)
+                                    {
+                                        <div class="small text-danger fw-semibold">Falta cobrar S/ @r.SaldoPendiente.ToString("N2")</div>
+                                    }
+                                    else if (r.SaldoPendiente < 0 && r.Estado is EstadoReserva.CONFIRMADA or EstadoReserva.ACTIVA)
+                                    {
+                                        <div class="small text-success fw-semibold">Devolver S/ @((-r.SaldoPendiente).ToString("N2"))</div>
+                                        <div class="small text-muted">@r.DevolucionTexto</div>
+                                    }
+                                </td>
+                                <td><EstadoBadge Estado="@r.Estado.ToString()" /></td>
+                                <td class="acciones">
+                                    @if (r.Estado == EstadoReserva.PENDIENTE_PAGO)
+                                    {
+                                        <button class="btn btn-sm btn-primary" @onclick="() => AbrirCobro(r)">Cobrar</button>
+                                    }
+                                    @if (r.TieneSaldoPorCobrar)
+                                    {
+                                        <button class="btn btn-sm btn-primary" @onclick="() => AbrirCobro(r)">Cobrar saldo</button>
+                                    }
+                                    @if (r.Estado is EstadoReserva.PENDIENTE_PAGO or EstadoReserva.CONFIRMADA or EstadoReserva.ACTIVA)
+                                    {
+                                        <button class="btn btn-sm btn-outline-primary" @onclick="() => AbrirEdicion(r)">Editar</button>
+                                        <button class="btn btn-sm btn-outline-primary" @onclick="() => AbrirCambioHabitacion(r)">Habitación</button>
+                                    }
+                                    @if (r.Estado is EstadoReserva.PENDIENTE_PAGO or EstadoReserva.CONFIRMADA)
+                                    {
+                                        @if (confirmarCancelar == r.Id)
+                                        {
+                                            <button class="btn btn-sm btn-danger" @onclick="() => CancelarReserva(r)" disabled="@procesando">¿Confirmar?</button>
+                                            <button class="btn btn-sm btn-link" @onclick="() => confirmarCancelar = null">No</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-sm btn-link text-danger" @onclick="() => confirmarCancelar = r.Id">Cancelar</button>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <Paginacion Pagina="paginaActual" Tamano="TamanoPagina" Total="filtradas.Count" PaginaCambiada="p => paginaActual = p" />
+        }
+    }
+</div>
+
+@* ---------- Cobrar ---------- *@
+<ModalHotel Visible="@(cobrando is not null)" Titulo="@($"Registrar pago · {cobrando?.CodigoReserva}")" AlCerrar="() => { if (!procesando) cobrando = null; }">
+    @if (cobrando is not null)
+    {
+        @if (cobrando.TieneSaldoPorCobrar)
+        {
+            <p class="text-muted mb-1">@cobrando.Cliente · @cobrando.HabitacionTexto · @cobrando.CantidadNoches noche(s)</p>
+            <p class="mb-3">
+                Total de la reserva: S/ @cobrando.ImporteTotal.ToString("N2") · Ya pagó: S/ @cobrando.MontoPagado.ToString("N2")<br />
+                <strong>A cobrar ahora: S/ @cobrando.SaldoPendiente.ToString("N2")</strong> (noches o cambios agregados)
+            </p>
+        }
+        else
+        {
+            <p class="text-muted mb-3">@cobrando.Cliente · @cobrando.HabitacionTexto · Total: <strong>S/ @cobrando.ImporteTotal.ToString("N2")</strong></p>
+        }
+        @if (!string.IsNullOrEmpty(errorModal))
+        {
+            <div class="alerta alerta-error">@errorModal</div>
+        }
+        <SelectorPago Pago="pago" Deshabilitado="procesando" AlCambiar="() => { }" />
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary" @onclick="Cobrar" disabled="@(procesando || !CodigoValido)">@(procesando ? "Registrando..." : "Registrar pago")</button>
+            <button class="btn btn-link" @onclick="() => cobrando = null" disabled="@procesando">Cerrar</button>
+        </div>
+    }
+</ModalHotel>
+
+@* ---------- Editar reserva: fechas, horas y huéspedes ---------- *@
+<ModalHotel Visible="@(editando is not null)" Titulo="@($"Editar reserva · {editando?.CodigoReserva}")" AlCerrar="() => { if (!procesando) editando = null; }">
+    @if (editando is not null)
+    {
+        var esActiva = editando.Estado == EstadoReserva.ACTIVA;
+        <p class="text-muted mb-2">
+            <strong>@editando.Cliente</strong> · Hab. @editando.HabitacionTexto · <EstadoBadge Estado="@editando.Estado.ToString()" />
+        </p>
+        @if (!string.IsNullOrEmpty(errorModal))
+        {
+            <div class="alerta alerta-error">@errorModal</div>
+        }
+        <div class="row g-2">
+            <div class="col-sm-6">
+                <label class="form-label small">Fecha de entrada</label>
+                <input type="date" class="form-control @(ErrorEntradaEdicion is null ? "" : "is-invalid")" value="@edEntrada.ToString("yyyy-MM-dd")"
+                       @onchange="e => edEntrada = LeerFecha(e, edEntrada)" disabled="@(procesando || esActiva)" />
+                @if (esActiva)
+                {
+                    <div class="small text-muted">El huésped ya ingresó: la fecha de entrada no se cambia.</div>
+                }
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label small">Hora de llegada</label>
+                <input type="time" class="form-control" value="@edHoraEntrada" @onchange="e => edHoraEntrada = LeerHora(e, edHoraEntrada)" disabled="@procesando" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label small">Fecha de salida</label>
+                <input type="date" class="form-control @(ErrorSalidaEdicion is null ? "" : "is-invalid")" value="@edSalida.ToString("yyyy-MM-dd")"
+                       @onchange="e => edSalida = LeerFecha(e, edSalida)" disabled="@procesando" />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label small">Hora de salida</label>
+                <input type="time" class="form-control" value="@edHoraSalida" @onchange="e => edHoraSalida = LeerHora(e, edHoraSalida)" disabled="@procesando" />
+            </div>
+            <div class="col-sm-4">
+                <label class="form-label small">Huéspedes</label>
+                <input class="form-control @(ErrorHuespedesEdicion is null ? "" : "is-invalid")" value="@edHuespedes" inputmode="numeric"
+                       @oninput="e => edHuespedes = e.Value?.ToString() ?? string.Empty" disabled="@procesando" />
+            </div>
+            <div class="col-sm-8">
+                <label class="form-label small">Motivo (opcional)</label>
+                <input class="form-control @(edMotivo.Length > 200 ? "is-invalid" : "")" value="@edMotivo"
+                       @oninput="e => edMotivo = e.Value?.ToString() ?? string.Empty" placeholder="Ej. El cliente amplía su estadía un día." disabled="@procesando" />
+            </div>
+        </div>
+        @foreach (var err in ErroresEdicion)
+        {
+            <div class="validation-message small mt-1">@err</div>
+        }
+        @if (ErroresEdicion.Count == 0)
+        {
+            var nuevas = edSalida.DayNumber - edEntrada.DayNumber;
+            var importeNuevo = editando.CantidadNoches > 0 ? Math.Round(editando.ImporteTotal * nuevas / editando.CantidadNoches, 2) : editando.ImporteTotal;
+            var diferencia = importeNuevo - editando.ImporteTotal;
+            <div class="saldo mt-3">
+                @editando.CantidadNoches noche(s) → <strong>@nuevas noche(s)</strong> ·
+                Importe S/ @editando.ImporteTotal.ToString("N2") → <strong>S/ @importeNuevo.ToString("N2")</strong>
+                @if (editando.Estado != EstadoReserva.PENDIENTE_PAGO && diferencia > 0)
+                {
+                    <span class="d-block text-danger">Ya pagó: quedará anotado cobrar S/ @diferencia.ToString("N2") adicionales.</span>
+                }
+                else if (editando.Estado != EstadoReserva.PENDIENTE_PAGO && diferencia < 0)
+                {
+                    <span class="d-block text-success">Ya pagó: quedará anotado devolver S/ @((-diferencia).ToString("N2")) @editando.DevolucionTexto.</span>
+                }
+            </div>
+            <p class="small text-muted mt-1 mb-0">Se mantiene la tarifa por noche acordada (con sus descuentos). La habitación debe estar libre en las nuevas fechas.</p>
+        }
+        <div class="d-flex gap-2 mt-3">
+            <button class="btn btn-primary" @onclick="GuardarEdicion" disabled="@(procesando || ErroresEdicion.Count > 0)">@(procesando ? "Guardando..." : "Guardar cambios")</button>
+            <button class="btn btn-link" @onclick="() => editando = null" disabled="@procesando">Cerrar</button>
+        </div>
+    }
+</ModalHotel>
+
+@* ---------- Asignar / cambiar habitación ---------- *@
+<ModalHotel Visible="@(cambiando is not null)" Titulo="@($"Asignar habitación · {cambiando?.CodigoReserva}")" AlCerrar="() => { if (!procesando) cambiando = null; }">
+    @if (cambiando is not null)
+    {
+        <p class="text-muted mb-2">
+            Actual: <strong>@cambiando.HabitacionTexto</strong> · @cambiando.CantidadHuespedes huésped(es) ·
+            @cambiando.FechaEntrada.ToString("dd/MM/yyyy") al @cambiando.FechaSalida.ToString("dd/MM/yyyy")
+        </p>
+        @if (!string.IsNullOrEmpty(errorModal))
+        {
+            <div class="alerta alerta-error">@errorModal</div>
+        }
+
+        <div class="panel mb-3">
+            <h3 class="h6 mb-2">Motivo y compensación (opcional)</h3>
+            <div class="row g-2">
+                <div class="col-12">
+                    <label class="form-label small">Incidencia que motiva el cambio</label>
+                    <select class="form-select form-select-sm" value="@(incidenciaId?.ToString() ?? "")" @onchange="ElegirIncidencia" disabled="@procesando">
+                        <option value="">— Sin incidencia —</option>
+                        @if (IncidenciasDelCliente.Count > 0)
+                        {
+                            <optgroup label="@($"Cliente: {cambiando.Cliente} (esta reserva)")">
+                                @foreach (var i in IncidenciasDelCliente)
+                                {
+                                    <option value="@i.Id">#@i.Id · @Recortar(i.Mensaje, 70)</option>
+                                }
+                            </optgroup>
+                        }
+                        @if (IncidenciasSinCliente.Count > 0)
+                        {
+                            <optgroup label="@($"Habitación {cambiando.Habitacion} · sin cliente enlazado")">
+                                @foreach (var i in IncidenciasSinCliente)
+                                {
+                                    <option value="@i.Id">#@i.Id · @Recortar(i.Mensaje, 70)</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    @if (IncidenciasDeLaReserva.Count == 0)
+                    {
+                        <div class="small text-muted">No hay incidencias abiertas para esta reserva o habitación.</div>
+                    }
+                </div>
+                <div class="col-sm-5">
+                    <label class="form-label small">Descuento adicional</label>
+                    <select class="form-select form-select-sm" @bind="tipoDescuento" disabled="@procesando">
+                        <option value="">Sin descuento</option>
+                        <option value="PORCENTAJE">Porcentaje (%)</option>
+                        <option value="MONTO_FIJO">Monto fijo (S/)</option>
+                    </select>
+                </div>
+                <div class="col-sm-7">
+                    <label class="form-label small">@(tipoDescuento == "PORCENTAJE" ? "Porcentaje" : "Monto en S/")</label>
+                    <input class="form-control form-control-sm @(ErrorDescuento is null ? "" : "is-invalid")" value="@valorDescuento"
+                           @oninput="e => valorDescuento = e.Value?.ToString() ?? string.Empty"
+                           placeholder="@(tipoDescuento == "PORCENTAJE" ? "Ej. 10" : "Ej. 50.00")" disabled="@(procesando || tipoDescuento == "")" />
+                    @if (ErrorDescuento is not null)
+                    {
+                        <div class="validation-message small">@ErrorDescuento</div>
+                    }
+                </div>
+                <div class="col-12">
+                    <label class="form-label small">Nota (opcional)</label>
+                    <input class="form-control form-control-sm @(motivo.Length > 200 ? "is-invalid" : "")" value="@motivo"
+                           @oninput="e => motivo = e.Value?.ToString() ?? string.Empty"
+                           placeholder="Ej. Se malogró el baño; el huésped aceptó el cambio." disabled="@procesando" />
+                    @if (motivo.Length > 200)
+                    {
+                        <div class="validation-message small">La nota puede tener hasta 200 caracteres (llevas @motivo.Length).</div>
+                    }
+                </div>
+            </div>
+            @if (MontoDescuento is decimal monto && monto > 0)
+            {
+                <p class="small mb-0 mt-2">
+                    Descuento: <strong>S/ @monto.ToString("N2")</strong> · Nuevo importe: <strong>S/ @((cambiando.ImporteTotal - monto).ToString("N2"))</strong>
+                    @if (cambiando.Estado != EstadoReserva.PENDIENTE_PAGO)
+                    {
+                        <br /><span class="text-warning">El cliente ya pagó: quedará anotado devolverle S/ @monto.ToString("N2") @cambiando.DevolucionTexto.</span>
+                    }
+                    else
+                    {
+                        <br /><span class="text-muted">Como aún no paga, el importe se recalcula con el precio de la nueva habitación y luego se aplica el descuento.</span>
+                    }
+                </p>
+            }
+        </div>
+
+        @if (libres is null)
+        {
+            <p class="vacio">Buscando habitaciones libres...</p>
+        }
+        else if (libres.Count == 0)
+        {
+            <p class="vacio">No hay otra habitación libre con capacidad suficiente para esas fechas.</p>
+        }
+        else
+        {
+            <table class="table tabla-hotel mb-0">
+                <thead><tr><th>Habitación</th><th class="text-num">Capacidad</th><th class="text-num">Precio / noche</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var h in libres)
+                    {
+                        <tr>
+                            <td><strong>@h.Numero</strong> · @h.TipoHabitacion</td>
+                            <td class="text-num">@h.Capacidad</td>
+                            <td class="text-num">S/ @h.PrecioPorNoche.ToString("N2")</td>
+                            <td class="text-end"><button class="btn btn-sm btn-primary" @onclick="() => CambiarHabitacion(h)" disabled="@(procesando || !FormularioCambioValido)">Asignar</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="small text-muted mt-2 mb-0">Si la reserva ya está pagada, el importe se mantiene (salvo el descuento que indiques). Si está ACTIVA, la habitación anterior pasa a LIMPIEZA. Todo queda anotado en las observaciones de la reserva.</p>
+        }
+    }
+</ModalHotel>
+
+@code {
+    private const int TamanoPagina = 15;
+    private const string Api_ = "api/recepcion/mostrador/reservas";
+    private static DateOnly Hoy => DateOnly.FromDateTime(DateTime.Today);
+
+    private string Base => Nav.ToBaseRelativePath(Nav.Uri).StartsWith("recepcion") ? "recepcion" : "admin";
+
+    private List<ReservaResumen>? reservas;
+    private string texto = string.Empty;
+    private string filtroEstado = string.Empty;
+    private int paginaActual;
+    private bool cargando = true;
+    private string? error;
+    private string? exito;
+
+    private ReservaResumen? cobrando;
+    private PagoRequest pago = new() { MetodoPago = MetodoPago.TARJETA };
+    private ReservaResumen? cambiando;
+    private List<HabitacionDisponible>? libres;
+    private long? confirmarCancelar;
+    private bool procesando;
+    private string? errorModal;
+
+    // ---- edición de la reserva (fechas, horas y huéspedes)
+    private ReservaResumen? editando;
+    private DateOnly edEntrada;
+    private DateOnly edSalida;
+    private string edHoraEntrada = "14:00";
+    private string edHoraSalida = "12:00";
+    private string edHuespedes = "1";
+    private string edMotivo = string.Empty;
+
+    private string? ErrorEntradaEdicion => editando is null || editando.Estado == EstadoReserva.ACTIVA || edEntrada >= Hoy
+        ? null
+        : "La fecha de entrada no puede ser anterior a hoy.";
+
+    private string? ErrorSalidaEdicion => edSalida <= edEntrada
+        ? "La fecha de salida debe ser posterior a la fecha de entrada."
+        : edSalida < Hoy ? "La fecha de salida no puede ser anterior a hoy." : null;
+
+    private string? ErrorHuespedesEdicion => !int.TryParse(edHuespedes.Trim(), out var n)
+        ? "Huéspedes: solo se permiten números."
+        : n is < 1 or > 10 ? "Huéspedes: debe ser entre 1 y 10." : null;
+
+    private List<string> ErroresEdicion => new[]
+    {
+        ErrorEntradaEdicion,
+        ErrorSalidaEdicion,
+        ErrorHuespedesEdicion,
+        edMotivo.Length > 200 ? $"El motivo puede tener hasta 200 caracteres (llevas {edMotivo.Length})." : null
+    }.Where(e => e is not null).Select(e => e!).ToList();
+
+    private void AbrirEdicion(ReservaResumen r)
+    {
+        editando = r;
+        errorModal = null;
+        exito = null;
+        edEntrada = r.FechaEntrada;
+        edSalida = r.FechaSalida;
+        edHoraEntrada = string.IsNullOrEmpty(r.HoraEntrada) ? "14:00" : r.HoraEntrada;
+        edHoraSalida = string.IsNullOrEmpty(r.HoraSalida) ? "12:00" : r.HoraSalida;
+        edHuespedes = r.CantidadHuespedes.ToString();
+        edMotivo = string.Empty;
+    }
+
+    private static DateOnly LeerFecha(ChangeEventArgs e, DateOnly actual) =>
+        DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var f) ? f : actual;
+
+    private static string LeerHora(ChangeEventArgs e, string actual) =>
+        TimeOnly.TryParse(e.Value?.ToString(), out var t) ? t.ToString("HH:mm") : actual;
+
+    private async Task GuardarEdicion()
+    {
+        if (editando is null || ErroresEdicion.Count > 0) return;
+        var codigo = editando.CodigoReserva;
+        var solicitud = new EditarReservaRequest
+        {
+            FechaEntrada = editando.Estado == EstadoReserva.ACTIVA ? null : edEntrada,
+            HoraEntrada = edHoraEntrada,
+            FechaSalida = edSalida,
+            HoraSalida = edHoraSalida,
+            CantidadHuespedes = int.Parse(edHuespedes.Trim()),
+            Motivo = string.IsNullOrWhiteSpace(edMotivo) ? null : edMotivo.Trim()
+        };
+        await EnModal(async () =>
+        {
+            var actualizada = await Api.PutJsonAsync<ReservaResumen>($"{Api_}/{editando.Id}", solicitud);
+            exito = $"La reserva {codigo} se actualizó"
+                + (actualizada is null ? "." : $": {actualizada.FechaEntrada:dd/MM} al {actualizada.FechaSalida:dd/MM}, {actualizada.CantidadNoches} noche(s), S/ {actualizada.ImporteTotal:N2}.")
+                + (actualizada is { TieneSaldoPorCobrar: true } ? $" Falta cobrar S/ {actualizada.SaldoPendiente:N2}: usa el botón \"Cobrar saldo\"." : "")
+                + (actualizada is { SaldoPendiente: < 0 } && actualizada.Estado is EstadoReserva.CONFIRMADA or EstadoReserva.ACTIVA ? $" Devolver S/ {-actualizada.SaldoPendiente:N2} al cliente {actualizada.DevolucionTexto}." : "");
+            editando = null;
+        });
+    }
+
+    // ---- cambio de habitación: incidencia y descuento opcional
+    private List<IncidenciaResumen> incidenciasAbiertas = new();
+    private long? incidenciaId;
+    private string tipoDescuento = string.Empty;
+    private string valorDescuento = string.Empty;
+    private string motivo = string.Empty;
+
+    /// <summary>Incidencias abiertas de esta reserva o de su habitación (las demás no aplican).</summary>
+    private List<IncidenciaResumen> IncidenciasDeLaReserva => cambiando is null
+        ? new()
+        : incidenciasAbiertas
+            .Where(i => i.ReservaId == cambiando.Id
+                || (i.ReservaId is null && cambiando.Habitacion is not null && i.Mensaje.StartsWith($"Habitación {cambiando.Habitacion}:")))
+            .ToList();
+
+    /// <summary>Incidencias abiertas enlazadas a esta reserva (del mismo cliente).</summary>
+    private List<IncidenciaResumen> IncidenciasDelCliente =>
+        IncidenciasDeLaReserva.Where(i => i.ReservaId == cambiando?.Id).OrderByDescending(i => i.FechaCreacion).ToList();
+
+    /// <summary>Incidencias abiertas de la habitación que se reportaron sin huésped enlazado.</summary>
+    private List<IncidenciaResumen> IncidenciasSinCliente =>
+        IncidenciasDeLaReserva.Where(i => i.ReservaId is null).OrderByDescending(i => i.FechaCreacion).ToList();
+
+    /// <summary>Valida el descuento sin modificar lo que se escribió: si está mal, se explica el motivo.</summary>
+    private string? ErrorDescuento
+    {
+        get
+        {
+            if (tipoDescuento == string.Empty || cambiando is null) return null;
+            var texto = valorDescuento.Trim();
+            if (texto.Length == 0) return "Ingresa el valor del descuento.";
+            if (!decimal.TryParse(texto.Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v))
+                return "Solo se permiten números (ej. 10 o 25.50).";
+            if (v <= 0) return "El descuento debe ser mayor a 0.";
+            if (tipoDescuento == "PORCENTAJE" && v > 100) return "El porcentaje no puede ser mayor a 100%.";
+            if (tipoDescuento == "MONTO_FIJO" && v > cambiando.ImporteTotal)
+                return $"El monto no puede ser mayor al importe de la reserva (S/ {cambiando.ImporteTotal:N2}).";
+            return null;
+        }
+    }
+
+    private decimal? ValorDescuentoNumero =>
+        decimal.TryParse(valorDescuento.Trim().Replace(',', '.'), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : null;
+
+    /// <summary>Monto aproximado del descuento sobre el importe actual (el backend hace el cálculo final).</summary>
+    private decimal? MontoDescuento => tipoDescuento == string.Empty || ErrorDescuento is not null || cambiando is null || ValorDescuentoNumero is not decimal v
+        ? null
+        : tipoDescuento == "PORCENTAJE" ? Math.Round(cambiando.ImporteTotal * v / 100m, 2) : Math.Round(v, 2);
+
+    private bool FormularioCambioValido => ErrorDescuento is null && motivo.Length <= 200;
+
+    private void ElegirIncidencia(ChangeEventArgs e) =>
+        incidenciaId = long.TryParse(e.Value?.ToString(), out var id) ? id : null;
+
+    private static string Recortar(string texto, int max) => texto.Length <= max ? texto : texto[..max] + "…";
+
+    private bool CodigoValido =>
+        System.Text.RegularExpressions.Regex.IsMatch(pago.NumeroOperacion, @"^P[TYP]-\d{6,12}$");
+
+    protected override Task OnInitializedAsync() => Cargar();
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        try
+        {
+            reservas = await Api.GetAsync<List<ReservaResumen>>(Api_) ?? new();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+            reservas ??= new();
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private IEnumerable<ReservaResumen> Filtradas()
+    {
+        if (reservas is null) return Enumerable.Empty<ReservaResumen>();
+        var palabras = Normalizar(texto).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var lista = reservas.Where(r => filtroEstado.Length == 0 || r.Estado.ToString() == filtroEstado)
+            .Where(r =>
+            {
+                var datos = Normalizar(string.Join(' ', r.CodigoReserva, r.Cliente, r.NumeroDocumento, r.Celular, r.Correo, r.Habitacion, r.TipoHabitacion));
+                return palabras.All(datos.Contains);
+            });
+        var resultado = lista.ToList();
+        if (paginaActual * TamanoPagina >= resultado.Count) paginaActual = 0;
+        return resultado;
+    }
+
+    private static string Normalizar(string? s)
+    {
+        if (string.IsNullOrEmpty(s)) return string.Empty;
+        var sb = new System.Text.StringBuilder();
+        foreach (var c in s.Normalize(System.Text.NormalizationForm.FormD))
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                sb.Append(char.ToLowerInvariant(c));
+        return sb.ToString();
+    }
+
+    private void AbrirCobro(ReservaResumen r)
+    {
+        cobrando = r;
+        pago = new PagoRequest { MetodoPago = MetodoPago.TARJETA };
+        errorModal = null;
+        exito = null;
+    }
+
+    private async Task Cobrar()
+    {
+        if (cobrando is null) return;
+        await EnModal(async () =>
+        {
+            var esSaldo = cobrando.TieneSaldoPorCobrar;
+            var saldo = cobrando.SaldoPendiente;
+            await Api.PostJsonAsync<ReservaResumen>($"{Api_}/{cobrando.Id}/pagar", pago);
+            exito = esSaldo
+                ? $"Se cobró el saldo de S/ {saldo:N2} de la reserva {cobrando.CodigoReserva}. Ya no tiene deuda pendiente."
+                : $"Pago registrado. La reserva {cobrando.CodigoReserva} quedó CONFIRMADA y se envió el comprobante al cliente.";
+            cobrando = null;
+        });
+    }
+
+    private async Task AbrirCambioHabitacion(ReservaResumen r)
+    {
+        cambiando = r;
+        libres = null;
+        errorModal = null;
+        exito = null;
+        incidenciaId = null;
+        tipoDescuento = string.Empty;
+        valorDescuento = string.Empty;
+        motivo = string.Empty;
+        try
+        {
+            incidenciasAbiertas = (await Api.GetAsync<List<IncidenciaResumen>>("api/recepcion/incidencias") ?? new())
+                .Where(i => i.EstadoRevision is EstadoRevision.PENDIENTE or EstadoRevision.EN_PROCESO)
+                .ToList();
+        }
+        catch (ApiException)
+        {
+            incidenciasAbiertas = new();
+        }
+        var desde = r.FechaEntrada < Hoy ? Hoy : r.FechaEntrada;
+        if (r.FechaSalida <= desde)
+        {
+            libres = new();
+            return;
+        }
+        try
+        {
+            libres = (await Api.GetAsync<List<HabitacionDisponible>>(
+                $"api/recepcion/mostrador/disponibilidad?entrada={desde:yyyy-MM-dd}&salida={r.FechaSalida:yyyy-MM-dd}&huespedes={r.CantidadHuespedes}") ?? new())
+                .Where(h => h.Id != r.HabitacionId)
+                .ToList();
+        }
+        catch (ApiException ex)
+        {
+            libres = new();
+            errorModal = ex.Message;
+        }
+    }
+
+    private async Task CambiarHabitacion(HabitacionDisponible h)
+    {
+        if (cambiando is null) return;
+        await EnModal(async () =>
+        {
+            if (!FormularioCambioValido) return;
+            var conDescuento = tipoDescuento != string.Empty;
+            var solicitud = new AsignarHabitacionRequest
+            {
+                HabitacionId = h.Id,
+                IncidenciaId = incidenciaId,
+                TipoDescuento = conDescuento ? Enum.Parse<TipoDescuento>(tipoDescuento) : null,
+                ValorDescuento = conDescuento ? ValorDescuentoNumero : null,
+                Motivo = string.IsNullOrWhiteSpace(motivo) ? null : motivo.Trim()
+            };
+            var actualizada = await Api.PutJsonAsync<ReservaResumen>($"{Api_}/{cambiando.Id}/habitacion", solicitud);
+            exito = $"La reserva {cambiando.CodigoReserva} ahora tiene asignada la habitación {h.Numero}."
+                + (incidenciaId is null ? "" : $" La incidencia #{incidenciaId} quedó RESUELTA.")
+                + (conDescuento && actualizada is not null ? $" Nuevo importe: S/ {actualizada.ImporteTotal:N2}." : "");
+            cambiando = null;
+        });
+    }
+
+    private async Task CancelarReserva(ReservaResumen r)
+    {
+        procesando = true;
+        error = null;
+        exito = null;
+        try
+        {
+            await Api.PostJsonAsync<ReservaResumen>($"{Api_}/{r.Id}/cancelar");
+            exito = $"La reserva {r.CodigoReserva} fue cancelada.";
+            confirmarCancelar = null;
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private async Task EnModal(Func<Task> accion)
+    {
+        procesando = true;
+        errorModal = null;
+        try
+        {
+            await accion();
+            await Cargar();
+        }
+        catch (ApiException ex)
+        {
+            errorModal = ex.Message;
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+}

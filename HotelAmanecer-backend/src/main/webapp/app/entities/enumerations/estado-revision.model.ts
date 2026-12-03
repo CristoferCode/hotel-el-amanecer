@@ -1,0 +1,9 @@
+export enum EstadoRevision {
+  PENDIENTE = 'PENDIENTE',
+
+  EN_PROCESO = 'EN_PROCESO',
+
+  RESUELTO = 'RESUELTO',
+
+  RECHAZADO = 'RECHAZADO',
+}

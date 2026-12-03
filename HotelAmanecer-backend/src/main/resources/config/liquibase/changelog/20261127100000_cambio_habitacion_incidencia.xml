@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Mejora sugerida por el docente (feedback 26/11):
+        - reserva.observacion: historial de cambios (cambio de habitación, descuento por incidencia).
+        - reporte_incidencia.reserva_id: la incidencia queda enlazada a la reserva del huésped
+          (para mostrar el nombre del cliente y el código de reserva).
+        Solo agrega columnas: los datos existentes se conservan.
+    -->
+    <changeSet id="20261127100000-1" author="hotel-amanecer">
+        <addColumn tableName="reserva">
+            <column name="observacion" type="varchar(500)"/>
+        </addColumn>
+        <addColumn tableName="reporte_incidencia">
+            <column name="reserva_id" type="bigint"/>
+        </addColumn>
+        <addForeignKeyConstraint baseColumnNames="reserva_id"
+                                 baseTableName="reporte_incidencia"
+                                 constraintName="fk_reporte_incidencia__reserva_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="reserva"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,10 @@
+{
+  "elHotelAmanecerApp": {
+    "EstadoPago": {
+      "null": "",
+      "PENDIENTE": "PENDIENTE",
+      "EXITOSO": "EXITOSO",
+      "FALLIDO": "FALLIDO"
+    }
+  }
+}

@@ -1,0 +1,287 @@
+<div>
+  <h2 id="page-heading" data-cy="ReservaHeading">
+    <span jhiTranslate="elHotelAmanecerApp.reserva.home.title">Reservas</span>
+
+    <div class="d-flex justify-content-end">
+      <button class="btn btn-info me-2" (click)="load()" [disabled]="isLoading()">
+        <fa-icon icon="sync" [animation]="isLoading() ? 'spin' : undefined" />
+        <span jhiTranslate="elHotelAmanecerApp.reserva.home.refreshListLabel">Refrescar lista</span>
+      </button>
+
+      <button
+        id="jh-create-entity"
+        data-cy="entityCreateButton"
+        class="btn btn-primary jh-create-entity create-reserva"
+        [routerLink]="['/reserva/new']"
+      >
+        <fa-icon icon="plus" />
+        <span jhiTranslate="elHotelAmanecerApp.reserva.home.createLabel">Crear nuevo Reserva</span>
+      </button>
+    </div>
+  </h2>
+
+  <jhi-alert-error />
+
+  <jhi-alert />
+
+  <jhi-filter [filters]="filters" />
+
+  @if (reservas().length === 0) {
+    <div class="alert alert-warning" id="no-result">
+      <span jhiTranslate="elHotelAmanecerApp.reserva.home.notFound">Ningún Reservas encontrado</span>
+    </div>
+  } @else {
+    <div class="table-responsive table-entities" id="entities">
+      <table class="table table-striped" aria-describedby="page-heading">
+        <thead>
+          <tr jhiSort [(sortState)]="sortState" (sortChange)="navigateToWithComponentValues($event)">
+            <th scope="col" jhiSortBy="id">
+              <div class="d-flex">
+                <span jhiTranslate="global.field.id">ID</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="codigoReserva">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.codigoReserva">Codigo Reserva</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaEntrada">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.fechaEntrada">Fecha Entrada</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="horaEntrada">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.horaEntrada">Hora Entrada</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaSalida">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.fechaSalida">Fecha Salida</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="horaSalida">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.horaSalida">Hora Salida</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="cantidadHuespedes">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.cantidadHuespedes">Cantidad Huespedes</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="cantidadNoches">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.cantidadNoches">Cantidad Noches</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="descuentoAplicado">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.descuentoAplicado">Descuento Aplicado</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="importeTotal">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.importeTotal">Importe Total</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="estado">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.estado">Estado</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaHoraCheckIn">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.fechaHoraCheckIn">Fecha Hora Check In</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaHoraCheckOut">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.fechaHoraCheckOut">Fecha Hora Check Out</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="recordatorio2DiasEnviado">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.recordatorio2DiasEnviado">Recordatorio 2 Dias Enviado</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="recordatorio1DiaEnviado">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.recordatorio1DiaEnviado">Recordatorio 1 Dia Enviado</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.usuarioCreacion">Usuario Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaCreacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.fechaCreacion">Fecha Creacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuarioModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.usuarioModificacion">Usuario Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="fechaModificacion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.fechaModificacion">Fecha Modificacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="usuario.correo">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.usuario">Usuario</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="habitacion.numero">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.habitacion">Habitacion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col" jhiSortBy="promocion.codigoPromocion">
+              <div class="d-flex">
+                <span jhiTranslate="elHotelAmanecerApp.reserva.promocion">Promocion</span>
+                <fa-icon class="p-1" icon="sort" />
+              </div>
+            </th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (reserva of reservas(); track trackId(reserva)) {
+            <tr data-cy="entityTable">
+              <td>
+                <a [routerLink]="['/reserva', reserva.id, 'view']">{{ reserva.id }}</a>
+              </td>
+              <td>{{ reserva.codigoReserva }}</td>
+              <td>{{ reserva.fechaEntrada | formatMediumDate }}</td>
+              <td>{{ reserva.horaEntrada }}</td>
+              <td>{{ reserva.fechaSalida | formatMediumDate }}</td>
+              <td>{{ reserva.horaSalida }}</td>
+              <td>{{ reserva.cantidadHuespedes }}</td>
+              <td>{{ reserva.cantidadNoches }}</td>
+              <td>{{ reserva.descuentoAplicado }}</td>
+              <td>{{ reserva.importeTotal }}</td>
+              <td [jhiTranslate]="'elHotelAmanecerApp.EstadoReserva.' + (reserva.estado ?? 'null')">
+                {{
+                  {
+                    null: '',
+                    PENDIENTE_PAGO: 'PENDIENTE_PAGO',
+                    CONFIRMADA: 'CONFIRMADA',
+                    ACTIVA: 'ACTIVA',
+                    CERRADA: 'CERRADA',
+                    CANCELADA: 'CANCELADA',
+                  }[reserva.estado ?? 'null']
+                }}
+              </td>
+              <td>{{ reserva.fechaHoraCheckIn | formatMediumDatetime }}</td>
+              <td>{{ reserva.fechaHoraCheckOut | formatMediumDatetime }}</td>
+              <td>{{ reserva.recordatorio2DiasEnviado }}</td>
+              <td>{{ reserva.recordatorio1DiaEnviado }}</td>
+              <td>{{ reserva.usuarioCreacion }}</td>
+              <td>{{ reserva.fechaCreacion | formatMediumDatetime }}</td>
+              <td>{{ reserva.usuarioModificacion }}</td>
+              <td>{{ reserva.fechaModificacion | formatMediumDatetime }}</td>
+              <td>
+                @if (reserva.usuario) {
+                  <div>
+                    <a [routerLink]="['/usuario', reserva.usuario.id, 'view']">{{ reserva.usuario.correo }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (reserva.habitacion) {
+                  <div>
+                    <a [routerLink]="['/habitacion', reserva.habitacion.id, 'view']">{{ reserva.habitacion.numero }}</a>
+                  </div>
+                }
+              </td>
+              <td>
+                @if (reserva.promocion) {
+                  <div>
+                    <a [routerLink]="['/promocion', reserva.promocion.id, 'view']">{{ reserva.promocion.codigoPromocion }}</a>
+                  </div>
+                }
+              </td>
+              <td class="text-end">
+                <div class="btn-group">
+                  <button
+                    type="submit"
+                    [routerLink]="['/pago']"
+                    [queryParams]="{ 'filter[reservaId.in]': reserva.id }"
+                    class="btn btn-info btn-sm"
+                    data-cy="filterOtherEntityButton"
+                  >
+                    <fa-icon icon="eye" />
+                    <span
+                      class="d-none d-md-inline"
+                      jhiTranslate="entity.action.show"
+                      [translateValues]="{ otherEntity: ('elHotelAmanecerApp.reserva.pago' | translate) }"
+                      >Show Pago</span
+                    >
+                  </button>
+                  <a [routerLink]="['/reserva', reserva.id, 'view']" class="btn btn-info btn-sm" data-cy="entityDetailsButton">
+                    <fa-icon icon="eye" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.view">Vista</span>
+                  </a>
+
+                  <a [routerLink]="['/reserva', reserva.id, 'edit']" class="btn btn-primary btn-sm" data-cy="entityEditButton">
+                    <fa-icon icon="pencil-alt" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.edit">Editar</span>
+                  </a>
+
+                  <button type="button" (click)="delete(reserva)" class="btn btn-danger btn-sm" data-cy="entityDeleteButton">
+                    <fa-icon icon="times" />
+                    <span class="d-none d-md-inline" jhiTranslate="entity.action.delete">Eliminar</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+  @if (reservas().length > 0) {
+    <div>
+      <div class="d-flex justify-content-center">
+        <jhi-item-count [params]="{ page: page(), totalItems: totalItems(), itemsPerPage: itemsPerPage() }" />
+      </div>
+
+      <div class="d-flex justify-content-center">
+        <ngb-pagination
+          [collectionSize]="totalItems()"
+          [page]="page()"
+          [pageSize]="itemsPerPage()"
+          [maxSize]="5"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          (pageChange)="navigateToPage($event)"
+        />
+      </div>
+    </div>
+  }
+</div>

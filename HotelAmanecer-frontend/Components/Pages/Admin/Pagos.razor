@@ -1,0 +1,143 @@
+@page "/admin/pagos"
+@attribute [RequiereRol(Roles.Admin)]
+@inject ApiService Api
+
+@* Flujo 3 del Administrador: supervisar pagos (/api/admin/hotel/pagos). *@
+
+<PageTitle>Pagos · Hotel Amanecer</PageTitle>
+
+<div class="page-header">
+    <div>
+        <h1>Pagos</h1>
+        <p>Todos los pagos realizados: código, reserva, cliente, monto, método y fecha.</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alerta alerta-error">@error</div>
+}
+
+<div class="panel">
+    <div class="filtros">
+        <div>
+            <label class="form-label small">Buscar</label>
+            <input class="form-control" @bind="texto" placeholder="Código, reserva, cliente u operación" />
+        </div>
+        <div>
+            <label class="form-label small">Método de pago</label>
+            <select class="form-select" @bind="metodo">
+                <option value="">Todos</option>
+                @foreach (var m in Enum.GetValues<MetodoPago>())
+                {
+                    <option value="@m">@m</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label class="form-label small">Desde</label>
+            <input type="date" class="form-control" @bind="desde" />
+        </div>
+        <div>
+            <label class="form-label small">Hasta</label>
+            <input type="date" class="form-control" @bind="hasta" />
+        </div>
+        <button class="btn btn-outline-primary" @onclick="Cargar">Buscar</button>
+        <button class="btn btn-link" @onclick="Limpiar">Limpiar</button>
+    </div>
+
+    @if (cargando)
+    {
+        <p class="vacio">Cargando pagos...</p>
+    }
+    else if (pagos.Count == 0)
+    {
+        <p class="vacio">No se encontraron pagos.</p>
+    }
+    else
+    {
+        <div class="resumen-linea">
+            <span>@pagos.Count pago(s)</span>
+            <span>Total cobrado: <strong>S/ @pagos.Where(p => p.EstadoPago == EstadoPago.EXITOSO).Sum(p => p.Monto).ToString("N2")</strong></span>
+        </div>
+        <div class="table-responsive">
+            <table class="table tabla-hotel">
+                <thead>
+                    <tr>
+                        <th>Código de pago</th>
+                        <th>Reserva</th>
+                        <th>Cliente</th>
+                        <th>Habitación</th>
+                        <th>Método</th>
+                        <th>N.° operación</th>
+                        <th>Fecha de pago</th>
+                        <th class="text-num">Monto</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in pagos)
+                    {
+                        <tr>
+                            <td><strong>@p.CodigoPago</strong></td>
+                            <td>@p.CodigoReserva</td>
+                            <td>@p.Cliente</td>
+                            <td>@p.Habitacion</td>
+                            <td>@p.MetodoPago</td>
+                            <td>@p.NumeroOperacion</td>
+                            <td>@p.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-num">S/ @p.Monto.ToString("N2")</td>
+                            <td><span class="estado @(p.EstadoPago == EstadoPago.EXITOSO ? "estado-CONFIRMADA" : "estado-CANCELADA")">@p.EstadoPago</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private List<PagoResumen> pagos = new();
+    private string texto = string.Empty;
+    private string metodo = string.Empty;
+    private DateOnly? desde;
+    private DateOnly? hasta;
+    private bool cargando = true;
+    private string? error;
+
+    protected override Task OnInitializedAsync() => Cargar();
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        error = null;
+        var filtros = new List<string>();
+        if (!string.IsNullOrWhiteSpace(texto)) filtros.Add($"texto={Uri.EscapeDataString(texto.Trim())}");
+        if (!string.IsNullOrEmpty(metodo)) filtros.Add($"metodo={metodo}");
+        if (desde is DateOnly d) filtros.Add($"desde={d:yyyy-MM-dd}");
+        if (hasta is DateOnly h) filtros.Add($"hasta={h:yyyy-MM-dd}");
+        try
+        {
+            var url = "api/admin/hotel/pagos" + (filtros.Count > 0 ? "?" + string.Join("&", filtros) : "");
+            pagos = await Api.GetAsync<List<PagoResumen>>(url) ?? new();
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+            pagos = new();
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private Task Limpiar()
+    {
+        texto = string.Empty;
+        metodo = string.Empty;
+        desde = null;
+        hasta = null;
+        return Cargar();
+    }
+}
